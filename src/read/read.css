@@ -1,0 +1,1767 @@
+/* The reading view: contents, the text, the pane. The text scrolls with the window; the two
+   columns beside it stay under the top bar. */
+
+.read {
+  display: grid;
+  grid-template-columns: var(--col-contents) minmax(24rem, var(--measure)) minmax(22rem, 1fr);
+  column-gap: var(--col-gap);
+  align-items: start;
+  /* The text keeps its measure; the pane takes what is left, up to 72rem, so a large monitor gives
+     the notes and the graph the room; a still wider window centres all three. */
+  max-width: calc(var(--col-contents) + var(--measure) + 72rem + 2 * var(--col-gap) + var(--space-5));
+  margin: 0 auto;
+  padding: 0 0 0 var(--space-5);
+}
+
+.read__column {
+  grid-row: 1;
+  min-width: 0;
+  padding: var(--space-7) 0 0;
+}
+
+.contents,
+.pane,
+.pane-open {
+  grid-row: 1 / span 2;
+}
+
+.pane,
+.pane-open {
+  grid-column: -2 / -1;
+}
+
+/* The block that opens the contents, where they are a drawer. Hidden where the column stands beside the text. */
+.read__where {
+  display: none;
+}
+
+/* ---- The text -------------------------------------------------------------------------- */
+
+.essay {
+  position: relative;
+  font-family: var(--font-serif);
+  font-size: var(--read-fs);
+  line-height: 1.62;
+  color: var(--ink);
+}
+
+.essay__head {
+  margin-bottom: var(--space-6);
+}
+
+.essay__title {
+  font-size: clamp(1.9rem, 1.1rem + 1.6vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.018em;
+}
+
+.essay__byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1.1rem;
+  margin-top: 0.7rem;
+  color: var(--ink-2);
+  font: 1rem/1.55 var(--font-sans);
+}
+
+.essay__byline b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Whose the notes are, once, in the interface's own face. */
+.essay__how {
+  color: var(--ink-3);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.essay__prompt {
+  display: none;
+}
+
+.essay__section {
+  scroll-margin-top: calc(var(--bar-over) + 1.25rem);
+}
+
+/* Anthropic's own headings, at their three levels, in the face of its text. */
+.essay__h {
+  margin: 2.6rem 0 1.1rem;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.22;
+  letter-spacing: -0.008em;
+  text-wrap: balance;
+}
+
+.essay__h--1 {
+  margin-top: 4rem;
+  font-size: 1.95rem;
+  line-height: 1.15;
+  letter-spacing: -0.014em;
+}
+
+.essay__h--3 {
+  margin-top: 2.1rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.essay__h + .essay__h {
+  margin-top: 1.5rem;
+}
+
+/* The short version's headings are this site's words, so they are in the interface's face. */
+.essay__group,
+.essay__part {
+  font-family: var(--font-sans);
+  text-wrap: balance;
+}
+
+.essay__group {
+  margin: 4rem 0 0;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--rule-strong);
+  color: var(--ink-2);
+  font-size: 1.0625rem;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.essay__part {
+  margin: 2.6rem 0 1rem;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.006em;
+}
+
+.essay__group + .essay__part {
+  margin-top: 1.1rem;
+}
+
+/* The first heading follows the title block, which has its own space below it. */
+.essay__head + .essay__section > :first-child {
+  margin-top: 0;
+}
+
+.blk {
+  --rail-left: -1.05rem;
+  position: relative;
+  margin: 0 0 1.05em;
+  scroll-margin-top: calc(var(--bar-over) + 1.25rem);
+}
+
+.blk__text {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.blk--list_item {
+  padding-left: 1.9em;
+}
+
+.blk--list_item[data-depth="1"] {
+  margin-left: 1.9em;
+  margin-bottom: 0.6em;
+}
+
+.blk__marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1.4em;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* The page of Anthropic's PDF the words are on. */
+.blk__n {
+  white-space: nowrap;
+  position: absolute;
+  top: 0.42em;
+  right: calc(100% + 1.55rem);
+  color: var(--ink-3);
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+  user-select: none;
+}
+
+.blk--list_item[data-depth="1"] .blk__n {
+  right: calc(100% + 1.55rem + 1.9em);
+}
+
+/* Leave the lines under words to definitions and the links in the text. */
+.s {
+  border-radius: 1px;
+  cursor: pointer;
+  transition: background-color var(--t-hover) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .s:hover {
+    background-color: color-mix(in oklab, var(--tone, var(--ink-3)) 12%, transparent);
+  }
+}
+
+.s:is([data-claim], [data-claim-point]) {
+  background-color: color-mix(in oklab, var(--lit-line) 9%, transparent);
+}
+
+.s:is([data-follow], [data-pin]) {
+  background-color: color-mix(in oklab, var(--lit-line) 27%, transparent);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  border-radius: 3px;
+}
+
+/* A second track beside the topic colours spans the actual lines of the sentence.
+   The graph can mark several passages at once. The selected one stays solid. */
+.s:is([data-follow], [data-pin], [data-claim], [data-claim-point])::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--rail-left) + 6px);
+  top: var(--mark-top);
+  height: var(--mark-height);
+  border-left: 3px dashed var(--lit-line);
+}
+
+.s:is([data-follow], [data-pin])::before {
+  z-index: 1;
+  border-left: 3px solid var(--lit-line);
+  border-radius: 2px;
+}
+
+.blk:has(.s:is([data-follow], [data-pin])) .blk__n {
+  color: var(--lit);
+  font-weight: 600;
+}
+
+.s:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+/* Reached with the arrows by a reader who is otherwise using the pointer: the wash says which it is
+   (`data-keys` is written by keys.ts). */
+html:not([data-keys]) .s:focus-visible {
+  outline: none;
+}
+
+/* Anthropic's own links keep a link's look: a thin solid line of the ink, close under the words.
+   A dotted line is an explained word and nothing else. */
+.cite {
+  color: inherit;
+  text-decoration: underline solid 1px color-mix(in oklab, var(--ink) 55%, transparent);
+  text-underline-offset: 0.16em;
+}
+
+.cite:hover {
+  text-decoration-color: var(--ink);
+}
+
+/* The rail: one band per sentence in its topic's colour, at the paragraph's left edge. */
+.rail {
+  position: absolute;
+  left: var(--rail-left);
+  top: 0.42em;
+  bottom: 0.42em;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 3px;
+}
+
+/* The topic bars come and go with the contents list. At rest the margin holds one bar, the amber
+   one of the sentence in hand: its topic is named in its colour in the contents block. */
+.rail i {
+  flex: 1 1 0;
+  min-height: 3px;
+  border-radius: 2px;
+  background: var(--tone, var(--ink-3));
+  opacity: 0;
+  transition: opacity var(--t-panel) var(--ease-out);
+  cursor: pointer;
+}
+
+.read:has(.contents[data-passing]) .rail i {
+  opacity: 0.4;
+}
+
+.read:has(.contents[data-passing]) :where(.blk:hover, .blk:focus-within) .rail i,
+.read:has(.contents[data-passing]) .rail i:is([data-follow], [data-pin]) {
+  opacity: 0.85;
+}
+
+/* The other text's name on the right, on the line where the sentence in hand begins, when that text
+   speaks to the same point. Other sentences show none. */
+.signs {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 0.5rem);
+  width: 4rem;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sign {
+  position: absolute;
+  left: 0;
+  display: none;
+  color: var(--comparison);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.2;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.sign[data-placed]:is([data-pin], [data-follow]) {
+  display: block;
+}
+
+.sign:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+/* ---- Contents ----------------------------------------------------------------------------- */
+
+.contents {
+  position: sticky;
+  top: var(--bar-over);
+  height: calc(100dvh - var(--bar-over));
+  min-width: 0;
+  font-size: var(--fs-ui);
+}
+
+/* Where you are: the part of the text and the topic of the sentence in hand. It keeps one height,
+   so the list under it never moves when the part or the topic changes. */
+.where {
+  display: grid;
+  align-content: start;
+  gap: 0.2rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.15rem 0.5rem 0.2rem 0.85rem;
+  border: 0;
+  border-left: 3px solid var(--here, var(--rule-strong));
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--t-hover) var(--ease-out);
+}
+
+.where:hover,
+.where[aria-expanded="true"] {
+  background: color-mix(in oklab, var(--ink) 5%, transparent);
+}
+
+.where:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* The section's name is shown whole, never cut. */
+.where__name {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+/* The topic in its own colour, darkened toward the ink so a pale topic still reads as text. */
+.where__topic {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  margin-top: 0.25rem;
+  color: color-mix(in oklab, var(--here, var(--ink-2)) 72%, var(--ink));
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Beside the text the bar is the swatch; in the slim block of a drawer the square returns. */
+.where__topic .topic__dot {
+  display: none;
+  width: 0.7em;
+  height: 0.7em;
+}
+
+/* The block's room is kept the same from section to section, so the list under it never moves; the
+   bar itself is only as tall as the words. */
+.contents__hold {
+  min-height: 5.6rem;
+}
+
+/* The contents and the topics, under the block. They fade in when you reach for them and fade out
+   once you are reading again; only their opacity changes, so nothing beside them moves. */
+.contents__list {
+  margin-top: var(--space-4);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--t-panel) var(--ease-out),
+    visibility 0s linear var(--t-panel);
+}
+
+.contents[data-reveal] .contents__list {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--t-panel) var(--ease-out);
+}
+
+/* The column scrolls when it is taller than the window, without a scrollbar drawn beside it. */
+.contents__scroll {
+  height: 100%;
+  padding: var(--space-7) var(--space-2) var(--space-6) 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.contents__scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.contents__close {
+  display: none;
+}
+
+.contents__h {
+  margin: var(--space-6) 0 var(--space-3);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.toc,
+.toc__items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toc__section {
+  padding: 0.15rem 0 0.8rem 0.7rem;
+  border-left: 2px solid var(--rule);
+}
+
+.toc__section[data-current] {
+  border-left-color: var(--lit-line);
+}
+
+.toc__title {
+  display: block;
+  color: var(--ink-2);
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  text-wrap: balance;
+}
+
+.toc__section[data-current] .toc__title,
+.toc__title:hover {
+  color: var(--ink);
+}
+
+.toc__items {
+  margin-top: 0.4rem;
+}
+
+.toc__items a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  padding: 0.14rem 0;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.toc__items a:hover {
+  color: var(--ink);
+}
+
+/* The topics stand in their families' order; a small gap, not a heading, divides the families. */
+.topics__family + .topics__family {
+  margin-top: 0.5rem;
+}
+
+.topics__row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  width: 100%;
+  margin-left: -0.3rem;
+  padding: 0.2rem 0.4rem 0.2rem 0.3rem;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.topics__row .topic__dot {
+  align-self: center;
+  width: 0.7em;
+  height: 0.7em;
+}
+
+.topics__row:hover {
+  color: var(--ink);
+  background: color-mix(in oklab, var(--tone) 10%, transparent);
+}
+
+.topics__row[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 600;
+  background: color-mix(in oklab, var(--tone) 16%, transparent);
+}
+
+.topics__label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* ---- The pane ----------------------------------------------------------------------------- */
+
+.pane {
+  /* The tabs, the notes and the foot share one left edge; the notes keep a reading measure. */
+  --pane-inset: 1.75rem;
+  container-type: inline-size;
+  position: sticky;
+  top: var(--bar-over);
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--bar-over));
+  min-width: 0;
+  border-left: 1px solid var(--rule);
+  background: var(--surface);
+}
+
+/* One quiet bar at the foot of every tab: what the notes follow, the way back to the highlighted
+   sentence, and on the Graph tab the whole map at the far end. The paragraph link returns to the
+   selected line without closing a question, note or comparison. */
+.pane__bar {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--space-4);
+  min-height: 2.9rem;
+  padding: 0.3rem var(--pane-inset);
+  border-top: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: max(16px, 0.9rem);
+}
+
+/* The passage's place comes first, an amber tick before it like the one beside the sentence. */
+.pane__place,
+.pane__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.pane__place {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 1.75rem;
+  text-align: left;
+}
+
+/* Two forms of one text, the short one first. The long one takes the whole line where it fits; where it
+   doesn't it falls to the next line, out of sight, and the short one is left. */
+.pane__fits {
+  flex: 1 1 0;
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  height: 1.3em;
+  overflow: hidden;
+}
+.pane__fits > * {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.pane__fits > :last-child {
+  flex: 9999 0 auto;
+}
+
+.pane__place::before,
+.pane__back::before {
+  content: "";
+  flex: none;
+  width: 3px;
+  height: 1.15em;
+  border-radius: 2px;
+  background: var(--lit-line);
+}
+
+.pane__bar .pane__place,
+.pane__bar .pane__back {
+  text-decoration-line: none;
+}
+
+.pane__bar .pane__place:hover,
+.pane__bar .pane__back:hover {
+  text-decoration-line: underline;
+}
+
+.pane__bar .mode-switch {
+  margin-left: auto;
+  border-color: var(--rule-strong);
+}
+
+.pane__place:hover,
+.pane__back:hover {
+  color: var(--ink);
+}
+
+/* Auto select and Manual: two sides of one switch in the site's segmented style (app.css .seg),
+   the side in force a quiet tint with ink words rather than a filled block. */
+.mode-switch {
+  flex: none;
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--rule-control);
+  border-radius: var(--radius-m);
+}
+
+.mode-switch__side {
+  min-height: 1.6rem;
+  padding: 0 0.6rem;
+  border: 0;
+  border-radius: calc(var(--radius-m) - 3px);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: max(16px, 0.9rem);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--t-hover) var(--ease-out),
+    color var(--t-hover) var(--ease-out);
+}
+
+.mode-switch__side:hover:not([aria-pressed="true"]):not(:disabled) {
+  color: var(--ink);
+  background: color-mix(in oklab, var(--ink) 6%, transparent);
+}
+
+.mode-switch__side[aria-pressed="true"] {
+  background: color-mix(in oklab, var(--ink) 10%, transparent);
+  color: var(--ink);
+  font-weight: 600;
+  cursor: default;
+}
+
+.mode-switch__side:disabled {
+  color: var(--ink-3);
+  cursor: default;
+}
+
+/* The amber mark on the pane's edge at the height of the sentence in hand (Pane.tsx Level). */
+.pane__level {
+  position: absolute;
+  left: -1px;
+  z-index: 3;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--lit-line);
+  pointer-events: none;
+}
+
+.pane__level[hidden] {
+  display: none;
+}
+
+/* The four views, as tabs: the open one carries the ink rule; one with nothing to show is greyed. */
+.pane__top {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.tabs {
+  flex: 1 1 auto;
+  display: flex;
+  min-width: 0;
+  gap: var(--space-1);
+  padding: 0 0 0 var(--pane-inset);
+}
+
+/* Put the pane away and read the text alone. */
+.pane__close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-right: 0.6rem;
+  border: 0;
+  border-radius: var(--radius-m);
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: color var(--t-hover) var(--ease-out), background-color var(--t-hover) var(--ease-out);
+}
+
+.pane__close:hover {
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+  color: var(--ink);
+}
+
+/* The pane put away: the text stands in the middle of the window, and one button brings the notes back. */
+.read[data-alone] {
+  grid-template-columns: var(--col-contents) minmax(24rem, var(--measure)) var(--col-contents);
+  justify-content: center;
+}
+
+.pane-open {
+  position: sticky;
+  top: calc(var(--bar-over) + var(--space-4));
+  justify-self: end;
+  min-height: 2.4rem;
+  margin: var(--space-4) var(--space-5) 0 0;
+  padding: 0 0.95rem;
+  border: 1px solid var(--rule-control);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pane-open:hover {
+  background: color-mix(in oklab, var(--ink) 6%, var(--surface));
+}
+
+.tabs__tab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4em;
+  margin-bottom: -1px;
+  padding: 0.75rem 0.8rem 0.7rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--ink-2);
+  font-size: 1rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--t-hover) var(--ease-out);
+}
+
+@container (max-width: 30rem) {
+  .tabs {
+    padding-inline: var(--space-2) 0;
+    gap: 0;
+  }
+  .pane__close {
+    margin-right: 0.25rem;
+  }
+  .tabs .tabs__tab, .tabs .tabs__tab:first-child {
+    padding-inline: 0.42rem;
+    font-size: 16px;
+    margin-left: 0;
+  }
+  .pane__bar {
+    padding-inline: var(--space-3);
+    gap: var(--space-2);
+  }
+}
+
+.tabs__tab:first-child {
+  margin-left: -0.8rem;
+}
+
+.tabs__tab:hover:not(:disabled) {
+  color: var(--ink);
+}
+
+.tabs__tab[aria-selected="true"] {
+  border-bottom-color: var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* The selected tab already carries its rule; a keyboard focus is a tint inside the tab, not a box around it. */
+.tabs__tab:focus-visible {
+  outline: none;
+  background: color-mix(in oklab, var(--lit) 12%, transparent);
+  border-radius: var(--radius-s) var(--radius-s) 0 0;
+}
+
+html[data-keys] .tabs__tab:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -3px;
+}
+
+.tabs__tab:disabled {
+  color: color-mix(in oklab, var(--ink-3) 55%, transparent);
+  cursor: default;
+}
+
+.pane__body {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Where the notes, or a drawing, run on past an edge, they fade out along it (edges.ts). */
+:is(.pane__body, .lg) {
+  --above: 0px;
+  --below: 0px;
+}
+
+:is(.pane__body, .lg)[data-above] {
+  --above: 2.25rem;
+}
+
+:is(.pane__body, .lg)[data-below] {
+  --below: 2.75rem;
+}
+
+:is(.pane__body, .lg):is([data-above], [data-below]) {
+  mask-image: linear-gradient(transparent, #000 var(--above), #000 calc(100% - var(--below)), transparent);
+}
+
+/* The Graph tab: the drawing takes the pane's whole height, and the body itself does not scroll. */
+.pane[data-view="graph"] .pane__body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: none;
+}
+
+/* A view: this site's words in the sans face, Anthropic's in the serif. Its four sizes are in
+   styles/base.css. */
+.view {
+  padding: 1.4rem var(--pane-inset) var(--space-5);
+  font-size: var(--fs-side);
+  line-height: 1.5;
+}
+
+@container (min-width: 30rem) {
+  .context .ask__q {
+    padding-block: 0.62rem;
+  }
+
+  .context .ask__a {
+    line-height: 1.55;
+  }
+}
+
+.view--empty {
+  color: var(--ink-2);
+}
+
+.textlink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+}
+
+.textlink:hover {
+  text-decoration-color: currentColor;
+}
+
+/* The passage's name, in this site's words. */
+.context__title {
+  margin: 0 0 0.8rem;
+  font-size: var(--fs-main);
+  font-weight: 600;
+  line-height: 1.28;
+  text-wrap: balance;
+}
+
+/* The whole passage a line was cut from, in Anthropic's words, with the line's own words bright. */
+.whole {
+  margin: 0;
+}
+
+.whole .quote {
+  max-inline-size: var(--line);
+  border-left-color: var(--rule-strong);
+  color: var(--ink-3);
+  font-size: var(--fs-row, 1.0625rem);
+  line-height: 1.5;
+}
+
+.whole mark {
+  background: none;
+  color: var(--ink);
+}
+
+.whole figcaption {
+  margin-top: 0.7rem;
+  padding-left: calc(0.8rem + 2px);
+  font-size: var(--fs-label, 1rem);
+}
+
+.whole__open {
+  color: var(--comparison);
+  text-decoration: none;
+}
+
+.whole__open:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.context__lead {
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* The January tab: what changed, then January's words and December's. */
+.compare__row + .compare__row {
+  margin-top: calc(var(--fs-main) * 1.35);
+}
+
+.compare__row + .compare__row {
+  padding-top: calc(var(--fs-main) * 1.35);
+  border-top: 1px solid var(--rule);
+}
+
+.compare__title {
+  margin: 0 0 0.75em;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-main);
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.compare__pair {
+  display: grid;
+  gap: 1.1rem;
+  margin-top: 1.15rem;
+}
+
+/* The page of its own version that a quotation is on. */
+.quote__page {
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 0.78em;
+  white-space: nowrap;
+}
+
+.compare__none,
+.compare__note {
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+  line-height: 1.5;
+}
+
+.compare__none {
+  margin: 0;
+}
+
+.compare__note {
+  margin: 1rem 0 0;
+  text-wrap: pretty;
+}
+
+.compare__side {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.compare__who {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.compare .quote {
+  max-inline-size: var(--line);
+  margin: 0;
+  font-size: var(--fs-row);
+  line-height: 1.45;
+}
+
+.compare__says {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--fs-row);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.compare__more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em 1.6em;
+  margin: 1.6em 0 0;
+  font-size: var(--fs-label);
+}
+
+.compare__more a {
+  color: var(--ink);
+}
+
+@container (min-width: 720px) {
+  .compare__pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 2.2rem;
+  }
+}
+
+/* The Graph tab: the drawing in the pane's full height, and one line of words under it. */
+.dock {
+  --fs-card: clamp(16px, calc(var(--fs-main) * 0.86), 25px);
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.dock__canvas {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 8rem;
+}
+
+/* Under the drawing: how the passage under the pointer is linked to the one in the middle, or the words
+   of a passage opened from the drawing. All of them lie in one cell, so the drawing never moves. */
+.dock__explain {
+  display: grid;
+  flex: none;
+  /* All of it in every ordinary case; only a window too short for the drawing and the words scrolls them. */
+  max-height: 40%;
+  padding: 0.5rem var(--pane-inset);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  font-size: var(--fs-label);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.dock__explain:empty {
+  display: none;
+}
+
+.pane .dock__explain > p {
+  grid-area: 1 / 1;
+  max-inline-size: var(--line);
+  margin: 0;
+  visibility: hidden;
+}
+
+.dock__explain > p[data-on] {
+  visibility: visible;
+}
+
+.pane .dock__explain > .dock__hint {
+  color: var(--ink-2);
+}
+
+.dock__places {
+  color: var(--ink-2);
+}
+
+/* What each kind of line means, and the rest of the linked passages. */
+.dock__foot {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 1.6rem;
+  padding: 0.5rem var(--pane-inset) 0.6rem;
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+  line-height: 1.35;
+}
+
+.dock__foot:empty {
+  display: none;
+}
+
+.dock__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dock__more {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dock__more:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+/* ---- Narrower windows ------------------------------------------------------------------- */
+
+/* Two columns: the contents fold into a sheet behind a button. */
+@media (max-width: 87.4em) {
+
+  .read {
+    grid-template-columns: minmax(24rem, var(--measure)) minmax(22rem, 1fr);
+    max-width: calc(var(--measure) + 46rem + var(--col-gap) + var(--space-5) + 2.4rem);
+    padding-left: calc(var(--space-5) + 2.4rem);
+  }
+
+  /* The block is the top bar's last row (ReadPage.tsx) and opens the drawer. The bar grows to hold
+     it; a spacer keeps the bar's own row at its usual height. */
+  .topbar:has(> .read__where) {
+    flex-wrap: wrap;
+    align-content: flex-start;
+    row-gap: 0;
+    height: auto;
+    min-height: 0;
+  }
+
+  .topbar:has(> .read__where)::before {
+    content: "";
+    order: -1;
+    width: 0;
+    height: 3.5rem;
+    margin-right: calc(-1 * var(--space-4));
+  }
+
+  .topbar > .read__where {
+    display: block;
+    flex: 1 0 100%;
+    order: 10;
+    margin-inline: calc(-1 * var(--bar-pad, var(--space-5)));
+    padding: 0.3rem var(--bar-pad, var(--space-5)) 0.4rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .read__where .where {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.1rem 0.9rem;
+    padding: 0.15rem 0;
+    border-left: 0;
+  }
+
+  .read__where .where__topic {
+    margin-top: 0;
+  }
+
+  .read__where .where__topic .topic__dot {
+    display: inline-block;
+    align-self: center;
+  }
+
+  /* In the drawer the list is always out; the block would repeat what the text shows above it. */
+  .contents__hold {
+    display: none;
+  }
+
+  .contents__list {
+    margin-top: 0;
+    opacity: 1;
+    /* The drawer's own: shut, its links are out of the keyboard's way too. */
+    visibility: inherit;
+    transition: none;
+  }
+
+  .contents__list > .toc {
+    margin-top: 0;
+  }
+
+  .contents {
+    position: fixed;
+    inset: var(--bar-over) auto 0 0;
+    z-index: 15;
+    width: min(21rem, 88vw);
+    height: auto;
+    border-right: 1px solid var(--rule-strong);
+    background: var(--surface);
+    box-shadow: var(--shadow-sheet);
+    transform: translateX(-102%);
+    visibility: hidden;
+    transition:
+      transform var(--t-panel) var(--ease-out),
+      visibility 0s linear var(--t-panel);
+  }
+
+  .contents[data-open] {
+    transform: none;
+    visibility: visible;
+    transition: transform var(--t-panel) var(--ease-out);
+  }
+
+  .contents__scroll {
+    /* Shown the moment the drawer is, so its Close button can take the keyboard (see ask.css). */
+    transition-property: none;
+    padding: var(--space-4) var(--space-4) var(--space-6);
+  }
+
+  .contents__close {
+    display: inline-flex;
+    margin-bottom: var(--space-4);
+  }
+}
+
+/* One column: the pane is the lower part of the window. */
+@media (max-width: 56em) {
+  .read {
+    display: block;
+    padding: 0 var(--space-4) 0 calc(var(--space-4) + 0.9rem);
+  }
+
+  .read__column {
+    padding-top: 0;
+  }
+
+  /* The opening sentence and its notes need to share the first screen.
+     The tour is always available from the question mark in the top bar. */
+  .read__where .where {
+    display: grid;
+    gap: 0.05rem;
+    padding: 0;
+  }
+
+  .read__where .where__name {
+    color: var(--ink-2);
+    font-size: var(--fs-sm);
+  }
+
+  .read__where .where__topic {
+    font-size: var(--fs-sm);
+  }
+
+  .essay__head {
+    margin-bottom: var(--space-4);
+  }
+
+  .essay__title {
+    font-size: clamp(1.5rem, 7vw, 1.9rem);
+  }
+
+  .essay__byline {
+    margin-top: var(--space-2);
+  }
+
+  .essay__credit {
+    display: none;
+  }
+
+  .essay__prompt {
+    display: inline;
+  }
+
+  .signs,
+  .blk__n {
+    display: none;
+  }
+
+  .pane__bar {
+    padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
+  }
+
+  .pane {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 10;
+    height: 46dvh;
+    border-top: 1px solid var(--rule-strong);
+    border-left: 0;
+    box-shadow: 0 -10px 30px -18px rgb(25 21 32 / 0.35);
+  }
+
+  .tabs {
+    overflow-x: auto;
+  }
+}
+
+/* ---- The points linked to the passage (Linked.tsx): how each bears on it, then the point, with the ring it
+   has on the map ---- */
+.linked {
+  display: grid;
+  gap: 0.55em;
+  margin: 1.15em 0 0;
+  padding-top: 1em;
+  border-top: 1px solid var(--rule);
+  font-size: max(var(--fs-label), 1.75cqi);
+  line-height: 1.35;
+}
+
+.asks + .linked {
+  margin-top: 0;
+  border-top: 0;
+}
+
+.linked > div {
+  display: grid;
+  grid-template-columns: 9.4em minmax(0, 1fr);
+  gap: 0.35em 1em;
+}
+
+.linked dt {
+  color: var(--ink-2);
+}
+
+.linked dd {
+  position: relative;
+  grid-column: 2;
+  margin: 0;
+  padding-left: 1.25em;
+}
+
+.linked dd::before {
+  content: "";
+  position: absolute;
+  top: 0.56em;
+  left: 0.12em;
+  width: 0.336em;
+  height: 0.336em;
+  border-radius: 50%;
+  background: var(--tone);
+  outline: 0.075em solid var(--tone);
+  outline-offset: 0.065em;
+}
+
+.pane .linked a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+/* In a narrow pane each relation stands over its points. */
+@container (max-width: 30rem) {
+  .linked {
+    gap: 0.95em;
+  }
+  .linked > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .linked dd {
+    grid-column: 1;
+  }
+}
+
+/* Why it is linked. */
+.linked dd p {
+  margin: 0.25em 0 0.6em;
+  max-inline-size: var(--line);
+  color: var(--ink-2);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pane .linked a:hover {
+    color: var(--tone);
+  }
+}
+
+/* Questions a reader would ask here: every question in view, one answer open. */
+.asks {
+  margin-top: var(--space-3);
+  border-bottom: 1px solid var(--rule);
+}
+
+.ask {
+  border-top: 1px solid var(--rule);
+}
+
+.ask__q {
+  display: grid;
+  grid-template-columns: 0.9rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 0.55rem;
+  width: 100%;
+  padding: 0.5rem 0.1rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* A plus that turns to a minus when the answer is open. */
+.ask__mark {
+  position: relative;
+  align-self: center;
+  width: 0.7rem;
+  height: 0.7rem;
+  color: var(--ink-3);
+}
+
+.ask__mark::before,
+.ask__mark::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 0.75px) 0 auto 0;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform var(--t-hover) var(--ease-out);
+}
+
+.ask__mark::after {
+  transform: rotate(90deg);
+}
+
+.ask[data-open] .ask__mark::after {
+  transform: rotate(0deg);
+}
+
+.ask__q:hover .ask__mark,
+.ask[data-open] .ask__mark {
+  color: var(--ink);
+}
+
+.ask__q:hover .ask__text {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+  text-underline-offset: 0.18em;
+}
+
+.ask[data-open] .ask__text {
+  font-weight: 600;
+}
+
+.ask__a {
+  padding: 0 0.1rem 0.75rem 1.45rem;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* A defined term: a dotted rule under it, and its definition on the pointer or the keyboard. */
+.term {
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in oklab, currentColor 38%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  cursor: help;
+}
+
+/* In the text a term's dotted rule is drawn only in the sentence in hand and in the paragraph
+   under the pointer or the keyboard. Elsewhere the word is plain, and still opens its definition on
+   the pointer, the keyboard and a tap. */
+.essay .term {
+  text-decoration-color: transparent;
+}
+
+.essay :is(.blk:hover, .blk:focus-within) .term {
+  text-decoration-color: color-mix(in oklab, currentColor 38%, transparent);
+}
+
+.essay .s:is([data-pin], [data-follow]) .term {
+  text-decoration-color: color-mix(in oklab, currentColor 65%, transparent);
+}
+
+.essay .term:is(:hover, :focus-visible) {
+  text-decoration-color: currentColor;
+}
+
+@media (forced-colors: active) {
+  .essay .term {
+    text-decoration-color: CanvasText;
+  }
+
+  /* A tint is not drawn in forced colours, so what is lit or chosen takes the system's selection pair. */
+  .s:is([data-follow], [data-pin]),
+  .mode-switch__side[aria-pressed="true"],
+  .tabs__tab[aria-selected="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .s:is([data-follow], [data-pin]) :is(.term, .cite) {
+    color: HighlightText;
+    text-decoration-color: HighlightText;
+  }
+
+  .s:is([data-follow], [data-pin])::before,
+  .pane__level {
+    border-color: Highlight;
+    background: Highlight;
+  }
+
+  .s:is([data-follow], [data-pin]):focus-visible,
+  .tabs__tab:focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+}
+
+.term:hover,
+.term:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+/* Beside the heading while one topic is picked out: the way back to all of them. */
+.topics__clear {
+  margin-left: 0.7rem;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+}
+
+.topics__row .count {
+  white-space: nowrap;
+}
+
+/* The topics of the sentence in hand: marked in place, in the topic's own tint. */
+.topics__row[data-now] {
+  background: color-mix(in oklab, var(--tone) 11%, transparent);
+}
+
+.topics__row[data-now] .topics__label {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* In the narrowest windows the top bar already runs to two rows of its own (styles/app.css). */
+@media (max-width: 45em) {
+  .topbar:has(> .read__where)::before {
+    content: none;
+  }
+}
+
+/* Running text in the pane keeps to a comfortable line, whatever the pane's width: about 80 characters. */
+.pane .view p:not(.context__lead),
+.pane .view :is(dd, li),
+.pane .ask__a {
+  max-inline-size: var(--line);
+}
+
+/* A short version is a list: small plain markers, the point first in bold, clear space between items. */
+.bullets {
+  margin: 0;
+  padding-left: 1.15em;
+  list-style: disc;
+}
+
+.bullets > li + li {
+  margin-top: 0.45em;
+}
+
+.bullets > li::marker {
+  color: var(--ink-3);
+  font-size: 0.8em;
+}
+
+.bullets b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* The type in Context grows with the pane (the sizes are in styles/base.css). */
+html .pane .context .context__lead {
+  font-size: var(--fs-main);
+  line-height: 1.5;
+}
+
+html .pane .context .ask__q,
+html .pane .context .ask__a {
+  font-size: var(--fs-row);
+}
+
+/* The question's own inset comes before its line. */
+html .pane .context .ask__a {
+  max-inline-size: calc(var(--line) + 1.55rem);
+}
+
+/* Beside the block: keep the contents open, or keep them shut (Contents.tsx, after the Library
+   reader's QuietColumn). The block gives it room, so a long section name wraps before it. */
+.contents__hold {
+  position: relative;
+}
+
+.contents__hold > .contents__where {
+  width: calc(100% - 30px);
+}
+
+.column-keep {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.column-keep:hover {
+  background: color-mix(in oklab, var(--ink) 6%, transparent);
+  color: var(--ink);
+}
+
+.column-keep:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.column-keep[aria-pressed="true"] {
+  color: var(--ink);
+}
+
+.column-keep[aria-pressed="true"] .column-keep__bar {
+  stroke-width: 3;
+}
+
+.column-keep,
+.column-keep__bar {
+  transition: color 200ms ease, background-color 200ms ease, stroke-width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The list slides in from the edge as it fades, and settles; it leaves the same way, a little
+   quicker. It moves by transform alone, so the text beside it stays where it is. */
+@media (min-width: 87.41em) {
+  .contents__list {
+    transform: translateX(-14px);
+    transition:
+      opacity 200ms ease-in,
+      transform 240ms cubic-bezier(0.5, 0, 0.75, 0.4),
+      visibility 0s linear 240ms;
+  }
+
+  .contents[data-reveal] .contents__list {
+    transform: none;
+    transition:
+      opacity 280ms ease-out,
+      transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contents__list,
+  .contents[data-reveal] .contents__list {
+    transform: none;
+    transition: none;
+  }
+
+  .column-keep,
+  .column-keep__bar {
+    transition: none;
+  }
+}
+
+/* The text read alone, where the contents are a drawer, and on a phone. */
+@media (max-width: 87.4em) {
+  .read[data-alone] {
+    grid-template-columns: minmax(0, 1fr) minmax(24rem, var(--measure)) minmax(9rem, 1fr);
+    max-width: none;
+  }
+
+  .read[data-alone] :is(.read__column) {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 56em) {
+
+  .pane-open {
+    position: fixed;
+    inset: auto var(--space-4) max(var(--space-4), env(safe-area-inset-bottom)) auto;
+    top: auto;
+    z-index: 10;
+    margin: 0;
+    min-height: 2.75rem;
+    box-shadow: var(--shadow-sheet);
+  }
+
+  /* A phone has no pointer to rest on a card: only a passage opened from the drawing has words under it. */
+  .dock__why,
+  .dock__explain:not(:has(.dock__opened)) {
+    display: none;
+  }
+
+  /* A drawing needs more of a phone than a paragraph does. */
+  .pane[data-view="graph"] {
+    height: 68dvh;
+  }
+}
+
+/* Something the keyboard reaches in the text or its lists stops above the notes, never under them. */
+@media (min-height: 31.26em) and (max-width: 56em) {
+  html:has(:is(.read, .opened) > .pane) {
+    scroll-padding-bottom: calc(46dvh + 16px);
+  }
+
+  html:has(:is(.read, .opened) > .pane[data-view="graph"]) {
+    scroll-padding-bottom: calc(68dvh + 16px);
+  }
+}
+
+/* A very short window (bar.ts, `cramped`): the notes start shut there and, opened, take all of it, and
+   the contents drawer lies over the bar, which is no longer held above the page. */
+@media (max-height: 31.25em) and (max-width: 87.4em) {
+  .contents {
+    z-index: 21;
+  }
+}
+
+@media (max-height: 31.25em) and (max-width: 56em) {
+  .pane,
+  .pane[data-view="graph"] {
+    z-index: 21;
+    height: 100dvh;
+  }
+}

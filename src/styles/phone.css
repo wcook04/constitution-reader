@@ -1,0 +1,543 @@
+/* A phone or a small tablet in the hand (phone.ts). Everything here hangs on `html[data-phone]`, so a
+   desktop, however narrow its window, never meets it. Three rules: the text has the screen, what is
+   open keeps its Close in sight, and nothing to press is under 44px (the hit area is often larger than
+   the mark). A page's own phone rules are in its own stylesheet under the same attribute. */
+
+html[data-phone] {
+  /* A fingertip. It doesn't grow with the reader's text size, or the bars would take the screen. */
+  --tap: clamp(44px, 2.75rem, 12vw);
+  /* The bar's upper row, which goes up with the page. */
+  --bar-away: 44px;
+  --topbar-h: calc(2 * var(--tap) + 1px);
+  --bar-over: calc(var(--tap) + 1px);
+  -webkit-tap-highlight-color: color-mix(in oklab, var(--ink) 8%, transparent);
+}
+
+/* The way back is in the upper row, so while there is one that row stays too. */
+html[data-phone]:has(.wayback) {
+  --bar-away: 0px;
+  --bar-over: var(--topbar-h);
+}
+
+/* ---- Top bar: the site, Search and More, then the switch, on a text with the contents before it.
+   The lower row stays; the upper goes up with the page and comes back when the reader pulls
+   down. ---- */
+
+html[data-phone] .topbar {
+  top: calc(-1 * var(--bar-away));
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  height: auto;
+  min-height: 0;
+  padding: 0 var(--space-4);
+  transition: top var(--t-panel) var(--ease-out);
+}
+
+html[data-phone][data-bar] .topbar {
+  top: 0;
+}
+
+html[data-phone] .fam-lockup {
+  height: var(--tap);
+}
+
+html[data-phone] .fam-lockup {
+  flex: 1 1 0;
+  gap: min(0.65rem, 2.6vw);
+  min-width: 0;
+}
+
+html[data-phone] .topbar .fam-lockup__name {
+  display: inline;
+}
+
+html[data-phone] .topbar__views {
+  order: 1;
+  flex: none;
+  gap: 0;
+  height: var(--tap);
+  margin-inline: 0 calc(-1 * var(--space-2));
+  overflow-x: visible;
+}
+
+html[data-phone] .topbar__view {
+  height: var(--tap);
+  padding-inline: var(--space-2);
+}
+
+/* The tour and the day scheme are in the menu. */
+html[data-phone] .topbar__tools {
+  display: none;
+}
+
+/* Away from the texts the switch takes the whole lower row. */
+html[data-phone]:not([data-view="read"]) .essay-switch {
+  display: grid;
+  flex: 1 1 100%;
+  order: 4;
+  grid-template-columns: repeat(4, auto);
+  gap: 0;
+  height: var(--tap);
+  margin-inline: calc(-1 * var(--space-4));
+  padding: 0;
+  border: 0;
+}
+
+html[data-phone]:not([data-view="read"]) .essay-switch__option {
+  justify-content: center;
+}
+
+html[data-phone]:not([data-view="read"]) .essay-switch__option:last-child {
+  margin-right: 0;
+}
+
+/* On a text the lower row is the contents, then the switch. */
+html[data-phone][data-view="read"] .topbar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+html[data-phone][data-view="read"] .essay-switch__option--changes {
+  display: none;
+}
+
+html[data-phone][data-view="read"] .topbar-menu__item--changes {
+  display: grid;
+}
+
+html[data-phone][data-view="read"] .topbar :is(.fam-lockup, .wayback) {
+  grid-area: 1 / 1 / auto / span 2;
+}
+
+html[data-phone][data-view="read"] .topbar__views {
+  grid-area: 1 / 3;
+}
+
+html[data-phone][data-view="read"] .read__where {
+  grid-area: 2 / 1;
+  min-width: 0;
+  height: var(--tap);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* It opens the contents: a short list mark before the word that says so, and the page being read under it. */
+html[data-phone][data-view="read"] .read__where .where {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 0;
+  width: 100%;
+  height: 100%;
+  padding-left: 1.6rem;
+  background:
+    linear-gradient(currentColor 0 0) 0 calc(50% - 4px) / 14px 1.5px no-repeat,
+    linear-gradient(currentColor 0 0) 0 50% / 14px 1.5px no-repeat,
+    linear-gradient(currentColor 0 0) 0 calc(50% + 4px) / 9px 1.5px no-repeat;
+  color: var(--ink);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+html[data-phone] .where__page {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-phone][data-view="read"] .essay-switch {
+  grid-area: 2 / 2 / auto / span 2;
+  justify-self: end;
+  height: var(--tap);
+  gap: 0;
+  padding: 0;
+  border: 0;
+}
+
+html[data-phone] .essay-switch__option {
+  min-height: var(--tap);
+  padding-inline: min(0.6rem, 2.3vw);
+  border-radius: 0;
+}
+
+html[data-phone] .essay-switch__option:last-child {
+  margin-right: calc(-1 * min(0.6rem, 2.3vw));
+}
+
+html[data-phone] .essay-switch__option[aria-current="page"] {
+  border-color: transparent;
+  background: none;
+}
+
+html[data-phone] .wayback {
+  order: 0;
+  flex: 1 1 0;
+  justify-content: flex-start;
+  min-width: 0;
+  max-width: none;
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+html[data-phone] .wayback__to {
+  display: inline;
+}
+
+/* The menu's rows. */
+html[data-phone] .topbar-menu {
+  max-height: calc(100dvh - 6rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html[data-phone] .topbar-menu__item {
+  min-height: var(--tap);
+}
+
+html[data-phone] .topbar-menu .kbd {
+  display: none;
+}
+
+/* ---- Sheets: About, Search. The head with Close stays while the words scroll. ---- */
+
+html[data-phone] .sheet {
+  width: 100vw;
+  max-width: none;
+  max-height: calc(100dvh - 2.5rem);
+  margin: auto 0 0;
+  border-inline: 0;
+  border-bottom: 0;
+  border-radius: 0;
+  overscroll-behavior: contain;
+}
+
+html[data-phone] .sheet__close,
+html[data-phone] .search__close {
+  min-width: var(--tap);
+  min-height: var(--tap);
+}
+
+html[data-phone] .search {
+  height: calc(100dvh - 2.5rem);
+}
+
+html[data-phone] .search[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+html[data-phone] .search__list {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+}
+
+/* The last result can be scrolled clear of the phone's keyboard. */
+html[data-phone] .search:has(.search__field:focus) .search__list {
+  padding-bottom: 44dvh;
+}
+
+/* ---- The text and its notes ---- */
+
+html[data-phone] .read {
+  padding-inline: var(--space-4);
+}
+
+html[data-phone] .pane {
+  z-index: 21;
+  height: 50dvh;
+}
+
+/* A drawing needs more of a phone than a paragraph does. */
+html[data-phone]:not([data-sideways]) .pane[data-view="graph"] {
+  height: 66dvh;
+}
+
+html[data-phone] .pane__top {
+  gap: 0;
+}
+
+html[data-phone] .tabs {
+  justify-content: space-between;
+  gap: 0;
+  padding-inline: var(--space-2) 0;
+  overflow-x: visible;
+}
+
+html[data-phone] .tabs .tabs__tab,
+html[data-phone] .tabs .tabs__tab:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: var(--tap);
+  margin: 0;
+  padding-inline: min(0.2rem, 1vw);
+  font-size: min(var(--fs-ui), max(13px, 3.7vw));
+}
+
+html[data-phone] .pane__close {
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+}
+
+/* The notes are out while a sentence is selected and follow nothing: no choice of what they follow. */
+html[data-phone] .pane__bar :is(.mode-switch, .pane__place),
+html[data-phone] .pane__bar:not(:has(.pane__back)) {
+  display: none;
+}
+
+html[data-phone] .pane__bar .textlink:not(.pane__place) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+
+html[data-phone] .pane .ask .ask__q,
+html[data-phone] .pane .context .ask .ask__q {
+  min-height: var(--tap);
+}
+
+/* Contents: over the bar, with its own head. */
+html[data-phone] .contents {
+  inset: 0 auto 0 0;
+  z-index: 22;
+  width: min(22rem, 90vw);
+}
+
+html[data-phone] .contents__scroll {
+  padding-top: 0;
+  overscroll-behavior: contain;
+}
+
+html[data-phone] .contents__close {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  width: calc(100% + 2 * var(--space-4));
+  height: var(--tap);
+  margin: 0 calc(-1 * var(--space-4));
+  padding-inline: var(--space-4);
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--surface);
+}
+
+html[data-phone] .contents__where {
+  display: none;
+}
+
+html[data-phone] .contents :is(.toc__title, .toc__items a, .topics__row, .topics__clear) {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding-block: 0.4rem;
+}
+
+/* On its side the notes stand beside the text, half the window each. */
+html[data-sideways] .pane,
+html[data-sideways] .pane[data-view="graph"] {
+  inset: 0 0 0 50%;
+  height: 100dvh;
+  border-top: 0;
+  border-left: 1px solid var(--rule-strong);
+  box-shadow: none;
+}
+
+html[data-sideways]:has(:is(.read, .opened) > .pane) :is(.read, .map, .topbar) {
+  margin-right: 50vw;
+}
+
+html[data-phone]:not([data-sideways]):has(:is(.read, .opened) > .pane) {
+  scroll-padding-bottom: calc(50dvh + 16px);
+}
+
+html[data-phone]:not([data-sideways]):has(:is(.read, .opened) > .pane[data-view="graph"]) {
+  scroll-padding-bottom: calc(66dvh + 16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-phone] .topbar {
+    transition: none;
+  }
+}
+
+html[data-phone] .read__where .where__name {
+  color: inherit;
+  font-size: min(var(--fs-ui), 4.4vw);
+}
+
+html[data-phone] .topbar:has(> .read__where)::before {
+  display: none;
+}
+
+html[data-phone] .essay__head {
+  margin-top: var(--space-5);
+}
+
+html[data-phone] .about .sheet__top {
+  padding-block: 0;
+}
+
+.about__touch {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.about__touch li + li {
+  margin-top: 0.4rem;
+}
+
+html[data-phone] .page {
+  padding: var(--space-5) var(--space-4) var(--space-8);
+}
+
+/* ---- The tour: a ripple where the page is pressed, and no drawn pointer ---- */
+html[data-touch] .tour-cursor svg {
+  display: none;
+}
+
+html[data-phone] :is(.tour__close, .tour .control) {
+  min-width: var(--tap);
+  min-height: var(--tap);
+}
+
+/* The site's name is what a first visit reads first. */
+html[data-phone] .topbar__mark {
+  display: inline-flex;
+  align-items: center;
+  height: var(--tap);
+}
+
+/* Large text in a narrow phone stops growing where the bar is full. */
+html[data-phone] .topbar__name {
+  display: inline;
+  font-size: min(1.1875rem, 5.9vw);
+}
+
+html[data-phone] :is(.topbar__search, .topbar__more, .essay-switch__option) {
+  font-size: min(var(--fs-ui), 4.4vw);
+}
+
+html[data-phone] .topbar__mark svg {
+  display: none;
+}
+
+html[data-phone] .topbar__owner {
+  display: inline-flex;
+  align-items: center;
+  min-width: min(2.25rem, 10.5vw);
+  height: var(--tap);
+}
+
+html[data-phone] .topbar__owner img {
+  width: min(1.5rem, 7.5vw);
+  height: auto;
+}
+
+/* The narrowest phones: Search is in the menu, and the contents are the mark and the page. */
+@media (max-width: 359px) {
+  html[data-phone] .topbar__search {
+    display: none;
+  }
+
+  html[data-phone] .topbar-menu__item--search {
+    display: grid;
+  }
+
+  html[data-phone] .read__where .where__name {
+    overflow: hidden;
+    width: 0;
+    height: 0;
+  }
+}
+
+/* On its side a phone has one row for the bar: the way back or Will Cook's mark, the contents, the three
+   lengths, Search and More. The whole row goes up with the page, and stays while there is a way back. */
+html[data-sideways] {
+  --topbar-h: 45px;
+  --bar-away: 45px;
+  --bar-over: 0px;
+}
+
+html[data-sideways]:has(.wayback) {
+  --bar-over: 45px;
+}
+
+html[data-sideways][data-view] .topbar {
+  position: sticky;
+  display: flex;
+  flex-wrap: nowrap;
+}
+
+html[data-sideways][data-view] :is(.fam-lockup, .wayback, .read__where, .essay-switch) {
+  flex: none;
+}
+
+html[data-sideways][data-view] .read__where {
+  order: 1;
+}
+
+html[data-sideways][data-view] .essay-switch {
+  display: inline-flex;
+  order: 2;
+  margin-inline: 0;
+}
+
+html[data-sideways][data-view] .topbar__views {
+  order: 3;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+}
+
+/* With the notes open the bar is as wide as the text: half the window. */
+html[data-sideways]:has(:is(.read, .opened) > .pane) .topbar :is(.fam-lockup, .topbar__views, .wayback__to) {
+  display: none;
+}
+
+html[data-sideways]:has(:is(.read, .opened) > .pane) .read__where .where__name {
+  overflow: hidden;
+  width: 0;
+  height: 0;
+}
+
+@media (max-width: 46em) {
+  html[data-sideways][data-view="read"] .topbar .fam-lockup__name,
+  html[data-sideways] .wayback__to {
+    display: none;
+  }
+
+  html[data-sideways]:has(:is(.read, .opened) > .pane) .topbar {
+    gap: 0 var(--space-2);
+    padding-inline: var(--space-3);
+  }
+
+  html[data-sideways]:has(:is(.read, .opened) > .pane) .essay-switch__option {
+    padding-inline: 0.35rem;
+    font-size: 0.8125rem;
+  }
+}
+
+/* ---- Hit areas: the mark keeps its size, the finger has 44px ---- */
+html[data-touch] :is(.dock__more, .compare__more a, .pane .textlink) {
+  position: relative;
+}
+
+html[data-touch] :is(.dock__more, .compare__more a, .pane .textlink)::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 2.75rem;
+  transform: translateY(-50%);
+}
+
+html[data-touch] .lg__card {
+  min-height: 2.75rem;
+}

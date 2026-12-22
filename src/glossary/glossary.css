@@ -1,0 +1,146 @@
+/* The Glossary page: a filter, then each word and its definition on one row. The open row adds the
+   rest of the explanation and the constitution's sentence: beside them in a wide window, under them
+   in a narrow one, so the definition never wraps again when its row opens. */
+
+.glp__find {
+  display: block;
+  width: min(24rem, 100%);
+  min-height: 2.5rem;
+  margin-top: var(--space-4);
+  padding: 0 0.7rem;
+  border: 1px solid var(--rule-control);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.glp__find::placeholder {
+  color: var(--ink-3);
+}
+
+.glp__empty {
+  margin-top: var(--space-5);
+  color: var(--ink-2);
+}
+
+.gl {
+  --gl-word: 17rem;
+  --gl-in: calc(var(--gl-word) + var(--space-5) + 0.5rem);
+  /* The word and its definition, up to the third column. */
+  --gl-wide: 63.5rem;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.gl__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-bottom: 1px solid var(--rule);
+  scroll-margin-top: 5rem;
+}
+
+.gl__head {
+  display: grid;
+  grid-template-columns: var(--gl-word) minmax(0, 1fr);
+  gap: 0 var(--space-5);
+  align-items: baseline;
+  width: 100%;
+  padding: 0.6rem 0.5rem;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--t-hover) var(--ease-out);
+}
+
+.gl__head:hover {
+  background: color-mix(in oklab, var(--ink) 5%, transparent);
+}
+
+.gl__label {
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.gl__def {
+  max-width: 44rem;
+  color: var(--ink-2);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* Where the constitution's sentence on the word is: in the column the sentence itself takes when the row opens. */
+.gl__at {
+  display: none;
+  color: var(--ink-3);
+  line-height: 1.5;
+}
+
+/* The open word is the marked one. */
+.gl__row[data-open] {
+  box-shadow: inset 3px 0 var(--lit-line);
+  background: color-mix(in oklab, var(--lit-line) 9%, transparent);
+}
+
+.gl__row[data-open] .gl__def {
+  color: var(--ink);
+}
+
+.gl__more {
+  max-width: calc(var(--line) + 0.5rem + var(--gl-in));
+  padding: 0 0.5rem 0.75rem var(--gl-in);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.gl__use {
+  padding: 0.15rem 0.5rem 1rem var(--gl-in);
+}
+
+.gl__use .quote {
+  color: var(--ink-2);
+}
+
+.gl__use figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 1.2rem;
+  color: var(--ink-2);
+}
+
+@media (min-width: 84rem) {
+  .gl__row[data-open] {
+    grid-template-columns: minmax(0, var(--gl-wide)) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .gl__row:not([data-open]) .gl__head {
+    grid-template-columns: var(--gl-word) minmax(0, calc(var(--gl-wide) - var(--gl-in) - var(--space-5))) minmax(0, 1fr);
+  }
+
+  .gl__at {
+    display: block;
+    padding-left: calc(0.8rem + 2px);
+  }
+
+  .gl__use {
+    grid-area: 1 / 2 / span 2;
+    padding: 0.6rem 0.5rem 0.9rem 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .gl {
+    --gl-in: 0.5rem;
+  }
+
+  .gl__head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

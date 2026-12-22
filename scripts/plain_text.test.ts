@@ -1,0 +1,68 @@
+// The files that the build writes for programs say the same as the page, and every address in them opens.
+
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, test } from "vitest";
+import { homepage } from "../package.json";
+import { parse } from "../src/router";
+import { SITE_TITLE } from "../src/words";
+import { guideText, mapText, readCorpus } from "./plain_text";
+
+const web = join(import.meta.dirname, "..");
+const corpus = readCorpus(join(web, "public", "data"));
+const { manifest, passages, text } = corpus;
+const map = mapText(corpus, homepage);
+const guide = guideText(corpus, homepage);
+
+/** Every address in a file that leads to this site. */
+const addresses = (file: string) => [...file.matchAll(/https:\/\/wcook04\.github\.io\/constitution-reader\/[^\s)`,]*/g)].map((found) => found[0].replace(/\.$/, ""));
+
+describe("the map as text", () => {
+  test("has every point of the map once, under its own topic", () => {
+    const points = map.split("\n## How each area bears")[0].split("\n").filter((line) => /^( {2})?- \[/.test(line));
+    const ids = points.map((line) => /\/(s\d+b?)\)/.exec(line)![1]);
+    expect(ids).toEqual(manifest.areas.flatMap((area) => area.topics.flatMap((topic) => manifest.topics[topic].groups.flat().map((id) => passages[id].sentences[0]))));
+    expect(new Set(ids).size).toBe(manifest.counts.passages);
+  });
+
+  test("has every link once, at the end it runs from, and every change", () => {
+    const kinds = "comes back to|spells out|is an example of|gives a reason for|limits|pulls against|is compared with";
+    expect(map.match(new RegExp(`^ +- (${kinds}) \\[`, "gm"))).toHaveLength(manifest.counts.links);
+    expect(map.match(/\?v=january\): /g)).toHaveLength(manifest.counts.changes);
+  });
+});
+
+test.each([["map.md", map], ["llms.txt", guide]])("every address in %s opens a page that exists", (_, file) => {
+  const found = addresses(file);
+  expect(found.length).toBeGreaterThan(10);
+  for (const address of found) {
+    const rest = address.slice(homepage.length);
+    if (!rest.startsWith("#")) {
+      expect(["", "map.md", "data/", "data/manifest.json"]).toContain(rest);
+      continue;
+    }
+    const route = parse(rest);
+    if (route.view === "map" && route.area) expect(manifest.areas.map((area) => area.id)).toContain(route.area);
+    if (route.view === "map" && route.topic) expect(Object.keys(manifest.topics)).toContain(route.topic);
+    if ("sentence" in route && route.sentence) expect(Object.keys(text.full.marks)).toContain(route.sentence);
+    if (route.view === "map" && !route.area && !route.topic) throw new Error(`${address} opens the whole map`);
+  }
+});
+
+test("every link in the data is stored at both ends, once", () => {
+  for (const passage of Object.values(passages)) {
+    expect(new Set(passage.links.map((link) => `${link.to} ${link.kind} ${link.out}`)).size).toBe(passage.links.length);
+    for (const link of passage.links) {
+      expect(passages[link.to].links.filter((back) => back.to === passage.id && back.kind === link.kind && back.out !== link.out && back.stated === link.stated)).toHaveLength(1);
+    }
+  }
+});
+
+test("the first page has the site's title and address, and its picture's size", () => {
+  const head = readFileSync(join(web, "index.html"), "utf8");
+  expect(head).toContain(`<title>${SITE_TITLE}</title>`);
+  for (const line of [`rel="canonical" href="${homepage}"`, `property="og:url" content="${homepage}"`, `property="og:image" content="${homepage}link-preview.png"`]) expect(head).toContain(line);
+  // A PNG holds its width and height in bytes 16 to 23.
+  const picture = readFileSync(join(web, "public", "link-preview.png"));
+  expect([picture.readUInt32BE(16), picture.readUInt32BE(20)]).toEqual([1200, 630]);
+});

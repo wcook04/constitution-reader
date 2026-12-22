@@ -1,0 +1,96 @@
+# What each screen shows, and the rules it follows
+
+Constitution Reader is made for someone who has heard of Claude’s Constitution and has a few minutes. On one screen they see what the whole document covers. From there they can reach Anthropic’s exact words on anything that catches their eye. This file describes the screens and the rules behind them. If you change a screen or a rule, change this file too.
+
+## From the whole document to one sentence
+
+Each level fits in the window, and each has an address of its own.
+
+| Level | Address | On the screen |
+| --- | --- | --- |
+| The whole map | `#/` | 8 areas, 21 topics, and a dot for each of the 256 points |
+| An area | `#/area/harm` | Its topics side by side, with their points in words |
+| A topic | `#/topic/hard-constraints/s477` | Its points, and Anthropic’s words for the chosen one |
+| The full text | `#/read/full/s477` | The passage where it stands, with notes beside it |
+
+`s477` is the number of the passage’s first sentence, counted through the constitution.
+
+### The whole map
+
+The areas stand in two rows of four. Each has its own color, its name, one line on what the constitution says there, and its topics. The larger dots beside a topic are its main points, and the small dots after each are the points under it.
+
+A line joins each area to the one below it, with a sentence on where the two meet. Pressing the sentence opens the passage it comes from.
+
+Pointing at a topic or a dot puts its own line where the area’s line stood, and only the points linked to it stay bright. Nothing on the page moves or is covered. In a tall window each topic has its line under its name from the start.
+
+### An area
+
+The open area takes the middle of the screen. The other seven stay above and below it, each with one sentence on how it bears on the open one.
+
+A topic with eight points or fewer has all of them in words. A larger topic has only its main points in words, each after its row of dots, and a card with the point’s words opens over a small dot when you point at it. In a tall window every point is in words if they fit.
+
+### A topic
+
+The points are in words, one to a line, with their pages. Beside them is Anthropic’s text for the chosen point, where it stands, questions it answers and the points linked to it. The first main point is chosen until the reader presses another.
+
+A dot with a ring is a point linked to the chosen one. It can be on this list, or beside the name of another topic or area. The Graph tab draws the same links and says why each was made. The January version tab is there when the passage has changed since then.
+
+### The text
+
+One passage of the full text, or one line of the short version, is lit, and the notes are about those words. The notes follow the reader’s scrolling until the reader selects a sentence, and then they stay on it. The contents column shows the section and topic of the lit words, and opens when the reader reaches for it.
+
+### The other pages
+
+“What changed” has the same eight areas in the same places. Each has its main change since January in words, and the others by name.
+
+The glossary lists the words the site explains. The same explanations open over those words wherever they are used.
+
+The tour is six steps on the real pages, from an area to a sentence of the full text.
+
+## Whose words are whose
+
+- Anthropic’s text is printed exactly. Where words are cut from a sentence there is an ellipsis.
+- Anthropic’s words have their page in the original beside them, and are in quotation marks, in the text itself, or under a tab named for them.
+- A link that Anthropic makes in its text is drawn as a whole line. A link that this site makes is dashed.
+- The site says what the constitution says. It does not say whether Claude behaves that way, or whether Anthropic is right.
+
+## Wording
+
+- Write for a reader who has never opened the constitution and does not work in AI.
+- Name who does what: Claude, Anthropic, an operator, a user. Use “it” or “they” only when one reading is possible.
+- Keep the words that limit a claim, such as “basically never”, “generally”, “by default” and “for now”.
+- Where there is room for one line, say the part of the constitution that a newcomer is most likely to question or be surprised by.
+- A note has one to four bullets. Each is a whole sentence of at most 24 words and starts with who or what it is about.
+- A control, a page and a kind of thing have one name everywhere. The names are in `src/words.ts`.
+- The site’s own text has American spelling, as the constitution does, and no dashes between clauses.
+
+## Color and type
+
+- An area has one color on every page: its panel and name on the map, its topics’ dots, and the band beside its passages in the full text.
+- Amber marks what the reader has chosen, and nothing else is amber. Blue marks a link that crosses between the short version and the full text.
+- The serif is for Anthropic’s words, for headings, and for the lines of the map that are read as sentences. The sans is for names, notes and controls.
+- Text a reader needs is at least 13 px and has a contrast of at least 4.5:1, by day and at night.
+- `src/styles/tokens.css` has the values. The colors of the areas come with the data.
+
+## Links, keys and movement
+
+- Pointing at something explains it. Pressing it opens it. Escape closes what was opened last, and then goes up a level.
+- A link inside the site leaves a “Back to” button in the top bar. It returns to the page and the height where the link was pressed.
+- `←` and `→` go to the previous or next point or sentence, `1` to `3` change the tab, `/` opens the search and `?` starts the tour. A switch in About this site turns the single keys off.
+- One turn of the mouse wheel over an area or a topic opens it, and one the other way goes back. It does this only where the page itself has nothing to scroll.
+- From one level of the map to the next, what stands on both moves to its new place in 440 ms. Nothing moves by itself, or on a phone, or when the reader’s system asks for less motion.
+- Only a word or a short phrase is underlined. A longer link is known by its color or its background.
+
+## Windows and phones
+
+The map is measured in one unit, `--u` in `src/map/map.css`, which grows until the window’s width or height is used up. A laptop and a large monitor therefore show the same map, filled. In a small window the unit stops shrinking and the page scrolls. The areas then stand two to a row, each above the one it is joined to, and on a phone one under another.
+
+In a narrow window Anthropic’s words and the notes come up over the foot of the page, and can be closed. On a phone everything to press is at least 44 px high, and Back closes what was opened last before it leaves the page.
+
+## Before a change is published
+
+1. Run `npm test` and `npm run build`.
+2. Look at the map, one area, one topic, the full text and “What changed” at 1440 × 790, 1920 × 953 and 2560 × 1313, and on a phone at 390 × 844. Do it by day and at night.
+3. No word may be cut off, overlap another or run out of its panel, and each level of the map must fit in the three larger windows without scrolling.
+4. Press what you changed, then go back by the button, by Escape and by the browser’s Back.
+5. If the map looks different, take the pictures again with `scripts/pictures.mjs`.

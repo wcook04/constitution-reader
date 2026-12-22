@@ -1,0 +1,1056 @@
+/* The shell and the parts every page shares, from the Frontier Essay Reader. Colours: tokens.css.
+   Each kind of mark means one thing:
+     an area          a hue: its panel and name on the map, and its topics' dots and rails in the text
+     what is chosen   amber, and nothing else is amber
+     the other text   blue: the links that cross over
+     a link between two passages   a line and a word; dashed where it is this site's own reading */
+
+html {
+  /* Type grows with the window, so a wide monitor is not a narrow strip of small text. */
+  font-size: clamp(100%, calc(62.5% + 0.42vw), 140%);
+}
+
+:root {
+  --col-contents: 13.5rem;
+  /* Wide enough for a paragraph number on the text's left and the other text's name on its right. */
+  --col-gap: 4.8rem;
+  /* What the bar covers of a scrolled page: its own height, or nothing where it scrolls away. */
+  --bar-over: var(--topbar-h);
+  --read-fs: 1.125rem;
+}
+
+body {
+  overflow-y: scroll;
+}
+
+.app {
+  min-height: 100%;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* As tall as the page it stands for, and spaced from inside: a margin here moves the whole page down
+   and back as it loads. */
+.app-state {
+  min-height: calc(100dvh - var(--topbar-h));
+  margin: 0 auto;
+  max-width: 30rem;
+  padding: 20vh var(--space-5) 0;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+#skips {
+  display: contents;
+}
+
+/* An address that names something this site doesn't have (lost.ts): one line above the page. */
+.lost {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: min(96rem, 100%);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-5) 0;
+  color: var(--ink);
+  font: var(--fs-base)/1.45 var(--font-sans);
+}
+
+.read__column > .lost,
+.page > .lost {
+  margin-bottom: var(--space-4);
+  padding: 0;
+}
+
+/* ---- Top bar ------------------------------------------------------------------------- */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--topbar-h);
+  padding: 0 var(--space-5);
+  border-bottom: 1px solid var(--rule);
+  background: var(--ground);
+}
+
+.sitemark {
+  flex: none;
+  display: block;
+}
+
+.topbar__mark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* The map and the full text as one segmented switch, after the VP–VNP reader's paper switch
+   (vp-vnp-reader/web/paper-switch.css): the one open is a quiet tint with an ink rule, the other a link. */
+.essay-switch {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--rule-control);
+  border-radius: var(--radius-m);
+  font-size: var(--fs-ui);
+  line-height: 1;
+}
+
+.essay-switch__option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius-m) - 3px);
+  color: var(--ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--t-press) var(--ease-out),
+    color var(--t-press) var(--ease-out),
+    transform var(--t-press) var(--ease-out);
+}
+
+a.essay-switch__option:hover {
+  color: var(--ink);
+  background: color-mix(in oklab, var(--ink) 6%, transparent);
+}
+
+a.essay-switch__option:active {
+  transform: scale(0.97);
+}
+
+.essay-switch__option[aria-current="page"] {
+  border-color: color-mix(in oklab, var(--ink) 16%, transparent);
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+  box-shadow: inset 0 -2px 0 var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Where there is no room for the switch's fourth view, in the narrowest windows and beside the contents
+   on a phone's texts (phone.css), it is in the More menu, as Search is on the smallest phones. */
+.topbar-menu > :is(.topbar-menu__item--changes, .topbar-menu__item--search) {
+  display: none;
+}
+
+@media (max-width: 36em) {
+  html:not([data-phone]) .essay-switch__option--changes {
+    display: none;
+  }
+  html:not([data-phone]) .topbar-menu__item--changes {
+    display: grid;
+  }
+}
+
+.topbar__views {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-1);
+  height: 100%;
+  margin-left: var(--space-3);
+}
+
+.topbar__view {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.7rem;
+  color: var(--ink-2);
+  font-size: var(--fs-ui);
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: inset 0 -2px 0 transparent;
+  transition: color var(--t-press) var(--ease-out);
+}
+
+.topbar__view:hover {
+  color: var(--ink);
+}
+
+.topbar__view[aria-current="page"],
+.topbar__more[data-here] {
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--ink);
+}
+
+/* Search and "More" are buttons that read as the bar's other words. "More" opens a menu. */
+.topbar__search,
+.topbar__more {
+  gap: 0.35rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-ui);
+  cursor: pointer;
+}
+
+.topbar__more svg {
+  transition: transform var(--t-hover) var(--ease-out);
+}
+
+.topbar__more[aria-expanded="true"] {
+  color: var(--ink);
+}
+
+.topbar__more[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.topbar-menu {
+  position: fixed;
+  z-index: 30;
+  display: grid;
+  gap: 1px;
+  width: min(19rem, calc(100vw - 16px));
+  padding: 6px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-sheet);
+}
+
+.topbar-menu__item {
+  display: grid;
+  gap: 1px;
+  padding: 0.45rem 0.65rem 0.5rem;
+  border: 0;
+  border-radius: var(--radius-m);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-ui);
+  line-height: 1.35;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.topbar-menu__item:hover,
+.topbar-menu__item:focus-visible {
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+}
+
+.topbar-menu__item[aria-current="page"] .topbar-menu__label {
+  box-shadow: inset 0 -2px 0 var(--ink);
+}
+
+.topbar-menu__label {
+  justify-self: start;
+  font-weight: 600;
+}
+
+.topbar-menu__says {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  text-wrap: pretty;
+}
+
+.topbar__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+/* The "?" that starts the tour, in the lamp's gold. Until the tour has been taken it also has a gold edge. */
+.topbar__tour {
+  min-width: 2.25rem;
+  justify-content: center;
+  padding: 0 0.3rem;
+  color: var(--lit);
+}
+
+.topbar__tour:hover {
+  color: var(--lit);
+  background: color-mix(in oklab, var(--lit-line) 14%, transparent);
+}
+
+.topbar__tour[data-new] {
+  border-color: var(--lit-line);
+}
+
+/* The bar starts with the family lockup (wcook04.github.io docs/family.md): Will Cook's plait and
+   name, which open his home page, a short upright rule, then this site's mark and name. */
+.fam-lockup {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.topbar__rule {
+  flex: none;
+  width: 1px;
+  height: 1.35rem;
+  background: var(--rule-strong);
+}
+
+@media (forced-colors: active) {
+  .topbar__rule {
+    background: CanvasText;
+  }
+}
+
+.topbar__owner {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 2.1rem;
+  margin-left: -0.25rem;
+  padding: 0 0.35rem 0 0.25rem;
+  border-radius: 9px;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  letter-spacing: 0.005em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--t-hover) var(--ease-out);
+}
+
+.topbar__owner:hover {
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+}
+
+.topbar__owner img {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* The site's mark without its name once the bar is full. */
+@media (max-width: 68em) {
+  .topbar__name {
+    display: none;
+  }
+}
+
+@media (max-width: 60em) {
+  .topbar {
+    --bar-pad: var(--space-3);
+    gap: var(--space-2);
+    padding: 0 var(--space-3);
+  }
+  .topbar__mark,
+  .topbar__rule {
+    display: none;
+  }
+  .topbar__views {
+    margin-left: 0;
+  }
+  .topbar__view {
+    padding: 0 0.45rem;
+  }
+  .topbar__owner span {
+    display: none;
+  }
+}
+
+/* A phone or a narrow window: the texts and the views share the bar's width, and the views scroll
+   sideways inside it. Up to 45em the one-row bar does not fit (its tools ran off the right edge). */
+@media (max-width: 45em) {
+  :root {
+    /* Text switch, its padding and borders, navigation row and outer padding. */
+    --topbar-h: calc(2rem + 6px + 2.4rem + 7px);
+  }
+  .topbar {
+    height: auto;
+    min-height: var(--topbar-h);
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-top: 6px;
+  }
+
+  .topbar__views {
+    order: 3;
+    flex: 1 1 100%;
+    height: 2.4rem;
+    overflow-x: auto;
+  }
+}
+
+/* Search and More in sight on the narrowest windows. */
+@media (max-width: 26em) {
+  .topbar__views { justify-content: space-between; }
+}
+
+@media (max-width: 24em) {
+  .topbar__views {
+    gap: 0;
+  }
+  .topbar__view {
+    padding-inline: 0.28rem;
+    font-size: var(--fs-sm);
+  }
+}
+
+/* ---- Shared parts --------------------------------------------------------------------- */
+
+/* A line under words belongs to a word or a short phrase (longLines.ts marks longer link text
+   data-long). A long link is known by its colour, weight or the out-arrow after it, and pointing at
+   it gives it a light background: never a line the length of a sentence, in any state. Forced
+   colours keep the system's own link colour. */
+[data-long] {
+  text-decoration-line: none !important;
+}
+
+:is(a, .textlink)[data-long]:is(:hover, :focus-visible) {
+  border-radius: 2px;
+  background-color: color-mix(in oklab, currentColor 8%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in oklab, currentColor 8%, transparent);
+}
+
+/* A link of Anthropic's own that runs past a short phrase carries no mark at rest: a ground under
+   part of a sentence would read as a second lit passage. Pointing at it gives the light ground. */
+.essay .cite[data-long]:is(:hover, :focus-visible) {
+  border-radius: 2px;
+  background-color: color-mix(in oklab, currentColor 8%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in oklab, currentColor 8%, transparent);
+}
+
+/* A topic: its colour as a small square, always beside its name. */
+.topic {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45em;
+  min-width: 0;
+}
+
+.topic__dot {
+  flex: none;
+  align-self: center;
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 2px;
+  background: var(--tone, var(--ink-3));
+}
+
+.glyph {
+  flex: none;
+  vertical-align: -0.08em;
+}
+
+/* A link that leaves the page says so. */
+.out {
+  white-space: normal;
+}
+
+.out .glyph--out {
+  width: max(10px, 0.64em);
+  height: max(10px, 0.64em);
+  margin-left: 0.25em;
+  white-space: nowrap;
+}
+
+/* Words quoted from the constitution, in the reading face. */
+.quote {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0.15rem 0 0.15rem 0.8rem;
+  border: 0;
+  border-left: 2px solid var(--tone, var(--rule-strong));
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: var(--quote-fs);
+  line-height: 1.5;
+  text-align: left;
+  text-wrap: pretty;
+}
+
+.count {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+/* A page that is not the reading view: one centred column. */
+.page {
+  /* Everything on these pages is read, so nothing is smaller than 16px. */
+  --fs-xs: 1rem;
+  --fs-sm: 1rem;
+  --fs-ui: 1rem;
+  max-width: min(96rem, 100%);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5) var(--space-8);
+}
+
+.page__title {
+  font-family: var(--font-serif);
+  font-size: var(--fs-h1);
+  font-weight: 500;
+  line-height: var(--lh-tight);
+  letter-spacing: -0.012em;
+}
+
+.page__lede {
+  max-width: 44rem;
+  margin-top: var(--space-3);
+  color: var(--ink-2);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+/* ---- Dialogs --------------------------------------------------------------------------- */
+
+.sheet {
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: min(42rem, calc(100vh - 4rem));
+  padding: var(--space-5);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sheet);
+}
+
+.sheet::backdrop {
+  background: var(--scrim);
+}
+
+/* The title and Close stay while the words scroll under them. */
+.sheet__top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface);
+}
+
+.sheet__title {
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+  font-weight: 500;
+}
+
+.sheet__title:focus {
+  outline: none;
+}
+
+/* About this site. */
+.about {
+  width: min(66rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 3rem);
+  padding: 0 var(--space-6) var(--space-5);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.about .sheet__top {
+  margin-bottom: var(--space-4);
+  padding: var(--space-4) 0 var(--space-3);
+}
+
+.about__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 var(--space-7);
+}
+
+.about__cols > div > .about__h:first-child {
+  margin-top: 0;
+}
+
+@media (max-width: 60em) {
+  .about__cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about__cols > div > .about__h:first-child {
+    margin-top: var(--space-4);
+  }
+}
+
+.about p {
+  margin-bottom: var(--space-3);
+  text-wrap: pretty;
+}
+
+.about a {
+  color: var(--ink);
+}
+
+.about__h {
+  margin: var(--space-4) 0 var(--space-1);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.about__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.2rem;
+  margin: var(--space-4) 0 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+
+.about .about__links {
+  margin-bottom: 0;
+}
+
+/* The cross that empties a search field, in place of the browser's own. */
+input[type="search"]::-webkit-search-cancel-button {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  background: linear-gradient(45deg, transparent calc(50% - 0.8px), var(--ink-2) 0 calc(50% + 0.8px), transparent 0) center / 10px 10px no-repeat,
+    linear-gradient(-45deg, transparent calc(50% - 0.8px), var(--ink-2) 0 calc(50% + 0.8px), transparent 0) center / 10px 10px no-repeat;
+  cursor: pointer;
+}
+
+/* Search: one field over a list of passages. */
+.search {
+  width: min(44rem, calc(100vw - 2rem));
+  margin-top: 12vh;
+  padding: 0;
+  overflow: hidden;
+}
+
+.search__top {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+}
+
+.search__close {
+  flex: none;
+  margin-right: 0.6rem;
+}
+
+.search__field {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.9rem 1.1rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.0625rem;
+}
+
+.search__field:focus {
+  outline: none;
+}
+
+.search__list {
+  max-height: min(60vh, 34rem);
+  margin: 0;
+  padding: var(--space-2);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.search__hit {
+  display: block;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.search__hit[aria-selected="true"] {
+  background: var(--pin-wash);
+}
+
+/* The passage's name, and at the end of the line where it stands. */
+.search__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+}
+
+.search__title {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.search__where {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.search__hit mark {
+  background: var(--lit-wash);
+  color: var(--ink);
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: var(--lit-line);
+  text-underline-offset: 0.16em;
+}
+
+.search__text {
+  display: block;
+  margin-top: 2px;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+/* The constitution's own words are in its type. The site's are not. */
+.search__text[data-quoted] {
+  font-family: var(--font-serif);
+}
+
+/* Before the results that have none of the words looked for. */
+.search__related {
+  margin: 0;
+  padding: 0.9rem 0.7rem 0.35rem;
+  color: var(--ink-2);
+  font-size: var(--fs-ui);
+}
+
+.search__list > li:first-child .search__related {
+  padding-top: 0.4rem;
+}
+
+.search__note {
+  padding: var(--space-4);
+  color: var(--ink-2);
+  font-size: var(--fs-ui);
+}
+
+/* ---- A passage's card, and the lines between cards --------------------------------------- */
+
+.claim {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 0.45rem 0.6rem 0.5rem 0.85rem;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--card-shadow);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--t-hover) var(--ease-out),
+    box-shadow var(--t-hover) var(--ease-out),
+    opacity var(--t-state) var(--ease-out);
+}
+
+/* The topic's colour: a bar down the card's left edge. */
+.claim::before {
+  content: "";
+  position: absolute;
+  inset: -1px auto -1px -1px;
+  width: 5px;
+  border-radius: var(--radius-card) 0 0 var(--radius-card);
+  background: var(--tone, var(--ink-3));
+}
+
+.claim:hover,
+.claim[data-lit] {
+  border-color: var(--ink-3);
+  box-shadow: var(--card-shadow-lift);
+}
+
+.claim[data-selected] {
+  outline: 2px solid var(--lit-line);
+  outline-offset: 1px;
+  box-shadow: var(--card-shadow-lift), 0 0 14px var(--lit-glow);
+}
+
+.claim__title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+/* A line between two cards, dashed where this site makes the link and the constitution doesn't. */
+.wire {
+  fill: none;
+  stroke: var(--rel-supports);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.wire[data-ours] {
+  stroke-dasharray: 5 4;
+  stroke-linecap: butt;
+}
+
+.wire[data-lit] {
+  stroke: var(--lit-line);
+  stroke-width: 2.25;
+}
+
+/* A sample of each kind of line in the drawing. */
+.dock__key li::before {
+  content: "";
+  display: inline-block;
+  width: 23px;
+  height: 2px;
+  margin-right: 0.5rem;
+  background: currentColor;
+  vertical-align: 0.28em;
+}
+
+.dock__key li[data-ours]::before {
+  background: repeating-linear-gradient(to right, currentColor 0 5px, transparent 5px 9px);
+}
+
+/* ---- The definition of a term ------------------------------------------------------------ */
+
+.term-tip {
+  position: fixed;
+  z-index: 60;
+  width: 21rem;
+  max-width: calc(100vw - 1rem);
+  padding: 0.55rem 0.75rem 0.6rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sheet);
+  font-family: var(--font-sans);
+  font-size: var(--fs-ui);
+  line-height: 1.45;
+  animation: term-tip-in 80ms var(--ease-out);
+}
+
+.term-tip__label {
+  font-weight: 600;
+}
+
+.term-tip__text {
+  margin-top: 0.1rem;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.term-tip__from {
+  margin-top: 0.3rem;
+  font-size: var(--fs-sm);
+}
+
+.term-tip__from a {
+  color: var(--ink-2);
+}
+
+@keyframes term-tip-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .term-tip {
+    animation: none;
+  }
+}
+
+.term-tip__text--more {
+  margin-top: 0.35rem;
+}
+
+.term-tip__from {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.9rem;
+  color: var(--ink-2);
+}
+
+.term-tip__from .textlink {
+  color: var(--ink-2);
+}
+
+/* The card for a topic: its name in its area's colour, its line on the map, and what selecting it does.
+   For a linked point: how it bears on the one that is shown, its title, and where it stands. */
+.topic-tip {
+  width: min(21rem, calc(100vw - 16px));
+}
+
+.topic-tip[data-point] {
+  width: max-content;
+  max-width: min(19.5rem, calc(100vw - 16px));
+}
+
+.topic-tip__bears {
+  color: var(--ink-2);
+}
+
+.topic-tip__point {
+  margin-block: 0.15rem 0.4rem;
+  font-weight: 600;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.topic-tip[data-point] .term-tip__label {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+.topic-tip__does {
+  margin-top: 0.4rem;
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+}
+
+.term-tip[data-more] {
+  width: 25rem;
+  max-height: min(70vh, 32rem);
+  overflow-y: auto;
+}
+
+/* A link, row or control that stands by itself carries no line at rest; it gets one on hover and
+   focus. Only a word or short phrase inside a running sentence is underlined at rest. */
+html .pane .compare__more a,
+html .essay__byline :is(a, .textlink) {
+  text-decoration-line: none;
+}
+
+html .pane .compare__more a:is(:hover, :focus-visible),
+html .essay__byline :is(a, .textlink):is(:hover, :focus-visible) {
+  text-decoration-line: underline;
+}
+
+/* The keys, in the About sheet. */
+.about__keys {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The map's switch (map/map.css), drawn on a checkbox. */
+.about__switch {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.about__switch input {
+  appearance: none;
+  position: relative;
+  align-self: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1rem;
+  margin: 0;
+  border: 1px solid var(--rule-control);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color var(--t-press) var(--ease-out), border-color var(--t-press) var(--ease-out);
+}
+
+.about__switch input::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(1rem - 6px);
+  height: calc(1rem - 6px);
+  border-radius: 50%;
+  background: var(--ink-3);
+  transition: transform var(--t-press) var(--ease-out), background-color var(--t-press) var(--ease-out);
+}
+
+.about__switch input:checked {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.about__switch input:checked::before {
+  background: var(--ground);
+  transform: translateX(0.75rem);
+}
+
+.about__switch input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---- A very short window, and an ordinary one at 200% zoom or more ------------------------- */
+
+/* Under about 500px of height the bar scrolls away with the page, so the words have the window.
+   bar.ts holds the same measure for the scripts. */
+@media (max-height: 31.25em) {
+  :root {
+    --bar-over: 0px;
+  }
+
+  .topbar {
+    position: relative;
+  }
+}
+
+/* ---- Forced colours (Windows high contrast) -------------------------------------------------- */
+
+/* Tints and inset shadows are not drawn there. What is chosen takes the system's own selection pair. */
+@media (forced-colors: active) {
+  .essay-switch__option[aria-current="page"],
+  .topbar__view[aria-current="page"],
+  .search__hit[aria-selected="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .about__switch input {
+    border-color: ButtonText;
+  }
+
+  .about__switch input::before {
+    background: ButtonText;
+    forced-color-adjust: none;
+  }
+
+  .about__switch input:checked {
+    background: Highlight;
+    border-color: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .about__switch input:checked::before {
+    background: HighlightText;
+  }
+
+  .search__hit[aria-selected="true"] :is(.search__where, .topic, mark) {
+    background: none;
+    color: HighlightText;
+  }
+}

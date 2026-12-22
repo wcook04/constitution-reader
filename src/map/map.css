@@ -1,0 +1,1469 @@
+/* The map. Its colours come with the data (corpus.tsx): --tone is an area's ink and --panel the ground
+   of its panel, each with a value for day and one for night.
+
+   Everything is sized in one unit, --u, which grows with the window until its width or its height is
+   used up, so the map fills a laptop and a monitor alike and is read whole on both. Under 13.5px it
+   stops shrinking and the page scrolls. Narrower windows are at the end of this file: under 70em the
+   areas stand two to a row, each over the one it is joined to, and under 40em one under another. */
+
+.map {
+  --u: max(13.5px, min(100vw / 90, (100dvh - var(--topbar-h)) / 45.875));
+  --pad: calc(1.5 * var(--u));
+  --corner: calc(0.7 * var(--u));
+  /* The ground under Anthropic's words, let into a panel: paper by day, the page's own dark at night. */
+  --sheet: light-dark(var(--surface), var(--ground));
+  display: grid;
+  height: calc(100dvh - var(--topbar-h));
+  min-height: calc(45.875 * var(--u));
+  padding: calc(1 * var(--u)) var(--space-5) calc(1.4 * var(--u));
+  font-size: var(--u);
+  line-height: 1.35;
+}
+
+.map a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.map em {
+  color: var(--tone);
+  font-weight: 500;
+  font-style: normal;
+}
+
+.map ul,
+.map ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+html:is([data-view="map"], [data-view="changes"]) body {
+  overflow-y: auto;
+}
+
+/* ---- What is on every level ---- */
+
+.map__top {
+  display: flex;
+  align-items: center;
+  gap: 1.7em;
+  margin-bottom: 0.9em;
+}
+
+.map__top h1 {
+  flex: none;
+  max-width: 100%;
+  font: 500 1.95em/1.15 var(--font-serif);
+  letter-spacing: -0.012em;
+}
+
+.map__top p {
+  color: var(--ink-2);
+  font-size: 1.02em;
+  line-height: 1.34;
+  text-wrap: balance;
+}
+
+.map__how {
+  display: block;
+}
+
+/* The points, as dots. */
+.dots {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.dots svg {
+  display: block;
+  overflow: visible;
+}
+
+.dots g {
+  transition: opacity var(--t-hover) var(--ease-out);
+}
+
+.dots__main,
+.dots__small {
+  fill: var(--tone);
+}
+
+.dots__small {
+  opacity: 0.58;
+}
+
+.dots [data-dim] {
+  opacity: 0.2;
+}
+
+/* The dot that is pointed at. */
+.dots [data-at] > circle:not(.dots__ring) {
+  fill: var(--ink);
+  opacity: 1;
+}
+
+/* Where the pointer finds a small dot: its inside only, for an outline is a whole unit wide, drawn or not. */
+.dots__spot {
+  fill: none;
+  pointer-events: fill;
+}
+
+/* Round the dot of a point linked to the one that is shown. */
+.dots__ring {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 0.07;
+}
+
+.dots [data-at] > .dots__ring {
+  stroke: var(--ink);
+}
+
+/* Where two areas meet: a line from one to the other, and a sentence. */
+.join {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 1.2em 0 2.5em;
+}
+
+.join::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 var(--pad);
+  width: 0.16em;
+  background: linear-gradient(var(--from), var(--to));
+}
+
+.join span {
+  font-size: 1.04em;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+/* What is pointed at has its own line where another stood. */
+.map [data-off] {
+  visibility: hidden;
+}
+
+/* ---- The whole map ---- */
+
+.map[data-level="whole"] {
+  /* The height that is over, where the window's width sets the unit: the areas' lines grow with it, and
+     the space between the topics. */
+  --over: max(0px, 100dvh - var(--topbar-h) - 45.875 * var(--u));
+  grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+/* Four panels to a row, joined, with a hairline of the page between them. */
+.band {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.16em;
+  overflow: hidden;
+  border-radius: var(--corner);
+}
+
+.area {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.15em var(--pad) 1.25em;
+  background: var(--panel);
+}
+
+.area__name {
+  color: var(--tone);
+  font: 600 1.64em/1.15 var(--font-sans);
+  letter-spacing: -0.012em;
+}
+
+/* The whole panel opens the area. The topics and the dots lie over it with links of their own. */
+.area__name a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.area__says {
+  position: relative;
+  margin-top: 0.45em;
+}
+
+.area__says p {
+  font: 400 min(1.3em + 0.016 * var(--over, 0px), 1.62em)/1.28 var(--font-serif);
+  letter-spacing: -0.003em;
+  text-wrap: balance;
+}
+
+.area__instead {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.map .area__topics {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: stretch;
+  row-gap: min(0.03 * var(--over, 0px), 0.6em);
+  margin: auto 0 -0.21em;
+  padding-top: 0.6em;
+}
+
+.area__topics li {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+}
+
+.area__topic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.area__topic,
+.area__topics .dots {
+  padding-block: 0.21em;
+}
+
+.area__topics .dots {
+  padding-left: 0.9em;
+}
+
+.joins {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.16em;
+  height: 5.6em;
+}
+
+/* A window with more height than the map needs at its width (phone.ts, `useTall`): each topic has its
+   line under its name. The type grows with the height (fit.ts), then the space between the topics, and
+   the first topics of a row stand level. */
+.map[data-lines] {
+  --type: calc(min(var(--fit), 1.2) * var(--u));
+  --between: calc(0.55 * var(--space, 1) * var(--type));
+}
+
+.map[data-lines] .band {
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 0 0.16em;
+}
+
+.map[data-lines] .area {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+  padding-bottom: 1em;
+}
+
+.map[data-lines] .area__says p {
+  font-size: calc(1.3 * var(--type));
+}
+
+.map[data-lines] .area__topics {
+  align-content: start;
+  row-gap: var(--between);
+  min-height: 0;
+  margin: var(--between) 0 0;
+  padding: 0;
+}
+
+.map[data-lines] .area__topics li {
+  position: relative;
+}
+
+/* As large as lets the longest name and its dots share a line. */
+.map[data-lines] .area__topic {
+  position: static;
+  font-weight: 600;
+  font-size: clamp(var(--u), (100vw - 2 * var(--space-5)) / 41.2 - 1.02 * var(--u), 1.12 * var(--u));
+}
+
+/* The line opens the topic, as its name does. */
+.map[data-lines] .area__topic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.map[data-lines] .area__topics .dots {
+  z-index: 1;
+}
+
+.area__line {
+  grid-column: 1 / -1;
+  color: color-mix(in oklab, var(--ink) 84%, var(--panel));
+  font: 400 calc(0.94 * var(--type))/1.32 var(--font-serif);
+  text-wrap: pretty;
+}
+
+/* ---- What changed since January: the areas in the map's order, each with its changes ---- */
+
+.map[data-level="changes"] {
+  grid-template-rows: auto minmax(0, 1fr);
+  padding-bottom: calc(1 * var(--u));
+}
+
+.map[data-level="changes"] .map__top {
+  margin-bottom: 0.7em;
+}
+
+.map__top a {
+  color: var(--comparison);
+}
+
+/* Each column is as wide as its two areas need: the third has the most changes, the second the fewest.
+   A row is as high as its longest list, and the two rows share what is left over. */
+.changes {
+  display: grid;
+  grid-template-columns: 33fr 30fr 41fr 36fr;
+  grid-template-rows: repeat(2, auto);
+  gap: 0.6em 0.16em;
+  min-height: 0;
+}
+
+.changes .area {
+  padding-block: 0.9em 0.8em;
+}
+
+.changes .area:nth-child(4n + 1) {
+  border-radius: var(--corner) 0 0 var(--corner);
+}
+
+.changes .area:nth-child(4n) {
+  border-radius: 0 var(--corner) var(--corner) 0;
+}
+
+/* Only its name opens the area here: the rest of the panel is changes, each with a link of its own. */
+.changes .area__name a::after {
+  content: none;
+}
+
+.changed__main {
+  margin-top: 0.3em;
+  font: 400 calc(1.1em * var(--fit))/1.27 var(--font-serif);
+  letter-spacing: -0.003em;
+  text-wrap: pretty;
+}
+
+/* What January had is quieter than what holds now. */
+.changed__then,
+.changed__others p {
+  color: color-mix(in oklab, var(--ink) 76%, var(--panel));
+}
+
+.map .changed__others {
+  --apart: min(var(--space, 1), 2.9);
+  margin-top: calc(0.42em * var(--fit) * var(--apart));
+  font-size: max(var(--fs-sm), 0.92em * var(--fit));
+  line-height: 1.25;
+}
+
+/* A whole line answers the pointer, a little wider than its words. */
+.changes :is(.changed__main, .changed__others) a {
+  display: block;
+  margin-inline: -0.5em;
+  padding-inline: 0.5em;
+  border-radius: 0.35em;
+}
+
+/* A row is 24px high for the pointer, and a little less only where a low window would push the page past
+   one screen. */
+.changed__others a {
+  min-height: min(24px, 3.1dvh);
+  padding-block: calc(0.19em * var(--apart));
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+.changed__others p {
+  line-height: 1.34;
+  text-wrap: pretty;
+}
+
+/* ---- Levels under it: the way back, the other areas, and the open one between them ---- */
+
+.map:is([data-level="area"], [data-level="topic"]) {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.path {
+  align-items: baseline;
+  margin-bottom: 0.65em;
+}
+
+.path nav {
+  display: flex;
+  flex: none;
+  gap: 1.3em;
+}
+
+.path__up {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35em;
+  font: 500 1.35em/1.25 var(--font-serif);
+}
+
+.path__up svg {
+  align-self: center;
+  width: 0.72em;
+  height: 0.72em;
+  color: var(--ink-2);
+  transition: translate var(--t-hover) var(--ease-out);
+}
+
+.path__up .path__area {
+  color: var(--tone);
+  font: 600 0.92em/1.25 var(--font-sans);
+}
+
+.others {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 0.16em;
+}
+
+.other {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  transition: opacity var(--t-hover) var(--ease-out);
+}
+
+.others[data-row="bottom"] .other {
+  flex-direction: column-reverse;
+}
+
+.other[data-dim] {
+  opacity: 0.3;
+}
+
+.other__bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  height: 2.2em;
+  padding: 0.12em var(--pad) 0;
+  background: var(--panel);
+}
+
+.other:first-child .other__bar {
+  border-radius: var(--corner) 0 0 var(--corner);
+}
+
+.other:last-child .other__bar {
+  border-radius: 0 var(--corner) var(--corner) 0;
+}
+
+.map .other__name {
+  color: var(--tone);
+  font-weight: 600;
+  font-size: 1.05em;
+  line-height: max(24px, 1.3em);
+  white-space: nowrap;
+}
+
+.other__name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.other .join {
+  height: 4.2em;
+}
+
+.other .join span {
+  font-size: 0.96em;
+  line-height: 1.28;
+}
+
+.opened {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 1.05em var(--pad) 1.2em;
+  border-radius: var(--corner);
+  background: var(--panel);
+}
+
+.opened h1 {
+  color: var(--tone);
+  font: 600 2em/1.15 var(--font-sans);
+  letter-spacing: -0.012em;
+}
+
+.opened__head .opened__says {
+  margin-top: 0.2em;
+  font: 400 1.35em/1.28 var(--font-serif);
+  letter-spacing: -0.003em;
+  text-wrap: balance;
+}
+
+/* The page a line's own words are on. */
+.map .folio {
+  margin-left: 0.25em;
+  color: color-mix(in oklab, var(--ink) 66%, var(--panel));
+  font: 400 max(13px, 0.92 * var(--u))/1 var(--font-sans);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+/* ---- An area: its topics, side by side ---- */
+
+/* Its columns stand under the bars above them, or over those below: three to three, or two to four. */
+.opened__topics {
+  display: grid;
+  flex: 1;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 0.16em;
+  min-height: 0;
+  margin: 0.95em calc(-1 * var(--pad)) 0;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 var(--pad);
+}
+
+.topic__name {
+  font: 600 calc(1.22em * var(--fit))/1.25 var(--font-sans);
+}
+
+.topic__says {
+  margin-top: calc(0.2 * var(--u));
+  font: 400 calc(1.06em * var(--fit))/1.3 var(--font-serif);
+  text-wrap: balance;
+}
+
+.map .mains {
+  --apart: min(var(--space, 1), 2.5);
+  display: grid;
+  gap: calc(0.44em * var(--fit) * var(--apart));
+  margin-top: calc(0.8em * var(--apart));
+}
+
+.mains ul {
+  display: grid;
+  gap: calc(0.2em * var(--apart));
+  margin-top: calc(0.2em * var(--apart));
+}
+
+.mains__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: calc(var(--tail) + 0.6em) minmax(0, 1fr);
+  transition: opacity var(--t-hover) var(--ease-out);
+}
+
+.mains__row[data-dim] {
+  opacity: 0.34;
+}
+
+/* The dots stand in the middle of the sentence's first line. */
+.mains .dots {
+  align-items: flex-start;
+  padding-top: calc(0.627em * var(--fit) - 0.205em);
+}
+
+.mains__point {
+  grid-column: 2;
+  font-size: calc(0.98em * var(--fit));
+  line-height: 1.28;
+  text-wrap: balance;
+}
+
+.map .mains__point[data-under] {
+  color: color-mix(in oklab, var(--ink) 80%, var(--panel));
+}
+
+/* A point under a main one, where it is in words: a small dot in front of it. */
+.mains ul .mains__row::before,
+.point:not([data-main])::before {
+  content: "";
+  position: absolute;
+  top: calc(0.627 * var(--u) * var(--fit, 1));
+  left: calc(0.205 * var(--u));
+  width: calc(0.25 * var(--u));
+  height: calc(0.25 * var(--u));
+  margin: calc(-0.125 * var(--u));
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--tone) 62%, var(--panel));
+}
+
+/* ---- A topic: its points, and beside them Anthropic's words for the chosen one ---- */
+
+.map[data-level="topic"] .others[data-row="top"] {
+  margin-bottom: 0.5em;
+}
+
+.map[data-level="topic"] .others[data-row="bottom"] {
+  margin-top: 0.5em;
+}
+
+.map[data-level="topic"] .opened {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  padding: 0;
+}
+
+/* The type of the list is as large as lets the most lines it can have stand in the height, and its
+   longest line in the width, so it stays the same from one point to the next. */
+.points {
+  --room: calc(24 * var(--u));
+  --row: max(13px, min(
+    1.24 * var(--u),
+    var(--room) / (var(--lines) * 1.66 + (var(--groups) - 1) * 0.42),
+    (41.6 * var(--u) - var(--tail)) / (var(--longest) * 0.475 + 4.4)
+  ));
+  /* What the lines on show leave over goes between the main points. */
+  --gap: clamp(0.42 * var(--row), (var(--room) - var(--shown) * 1.66 * var(--row)) / max(1, var(--groups) - 1), 1.7 * var(--row));
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 1.05em var(--pad) 0.85em;
+}
+
+.points[data-roomy] {
+  --room: calc(18.4 * var(--u));
+}
+
+.map .points__all {
+  margin-top: calc(0.95 * var(--u));
+  font-size: var(--row);
+}
+
+.points__all > li + li {
+  margin-top: var(--gap);
+}
+
+.points__row {
+  position: relative;
+}
+
+.points__row .dots {
+  position: absolute;
+  z-index: 1;
+  inset: 0 auto auto 0;
+  height: 1.66em;
+}
+
+.point {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 1em;
+  margin: 0 calc(-1 * var(--pad)) 0 -0.55em;
+  padding: 0.19em var(--pad) 0.19em calc(var(--tail) + 1.15em);
+  border-radius: 0.35em 0 0 0.35em;
+  line-height: 1.28;
+}
+
+.point[data-main] {
+  font-weight: 500;
+}
+
+.point > span:first-child {
+  text-wrap: balance;
+}
+
+.map .point .folio {
+  margin: 0;
+  font-size: 1em;
+  font-variant-numeric: tabular-nums;
+}
+
+.map .point[aria-current] .folio {
+  color: inherit;
+}
+
+.map .point:not([data-main]) {
+  color: color-mix(in oklab, var(--ink) 80%, var(--panel));
+}
+
+.point:not([data-main])::before {
+  top: 0.83em;
+}
+
+/* A tall window has room for every point in words, and a long name can take two lines. */
+.map[data-tall] .points {
+  --room: calc(100dvh - var(--topbar-h) - 21.9 * var(--u));
+  --row: max(13px, min(1.2 * var(--u), var(--room) / (var(--lines) * 2.05 + (var(--groups) - 1) * 0.42)));
+  --gap: clamp(0.42 * var(--row), (var(--room) - var(--shown) * 2.05 * var(--row)) / max(1, var(--groups) - 1), 2.2 * var(--row));
+}
+
+.map[data-tall] .points[data-roomy] {
+  --room: calc(100dvh - var(--topbar-h) - 27.5 * var(--u));
+}
+
+/* Some of Anthropic's own words, where the topic has only a few points. */
+.point q {
+  padding-block: 0.1em 0.16em;
+  color: color-mix(in oklab, var(--ink) 74%, var(--panel));
+  font: 400 max(13px, 0.92em)/1.33 var(--font-serif);
+  text-wrap: balance;
+}
+
+.point[aria-current] q {
+  color: var(--ink-2);
+}
+
+/* The chosen point's row runs on into the sheet with its words. */
+.map .point[aria-current] {
+  background: var(--sheet);
+  color: var(--lit);
+}
+
+.points__row:has(> [aria-current]) .dots__main,
+.map .point[aria-current]::before {
+  background: var(--lit);
+  fill: var(--lit);
+}
+
+/* A linked point, wherever it stands. */
+.ring {
+  display: grid;
+  flex: 0 1 1.5em;
+  min-width: 0.9em;
+  height: 1.8em;
+  place-items: center;
+}
+
+.rings {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+.ring::before {
+  content: "";
+  width: 0.336em;
+  height: 0.336em;
+  border-radius: 50%;
+  background: var(--tone);
+  outline: 0.075em solid var(--tone);
+  outline-offset: 0.065em;
+}
+
+.point[data-ringed]:not([data-main])::before {
+  outline: calc(0.075 * var(--u)) solid var(--tone);
+  outline-offset: calc(0.1 * var(--u));
+}
+
+/* The area's other topics, under a line. */
+.siblings {
+  display: flex;
+  align-items: center;
+  gap: 1.5em;
+  margin-top: auto;
+  padding-top: 0.5em;
+  border-top: 1px solid color-mix(in oklab, var(--tone) 26%, var(--panel));
+}
+
+.siblings > p {
+  color: color-mix(in oklab, var(--ink) 70%, var(--panel));
+}
+
+.sibling {
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+  min-width: 0;
+}
+
+.sibling__name {
+  font-weight: 500;
+}
+
+/* With few points of its own the topic leaves room for the others' lines. */
+.points[data-roomy] .siblings {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 0.2em 2.2em;
+  align-items: start;
+}
+
+.points[data-roomy] .siblings > p {
+  grid-column: 1 / -1;
+}
+
+.points[data-roomy] .sibling {
+  flex-wrap: wrap;
+  grid-row: 2;
+}
+
+.points[data-roomy] .sibling__name {
+  font-weight: 600;
+  font-size: 1.1em;
+}
+
+/* A ring is taller than the name it stands after, and the names keep one line. */
+.sibling .rings {
+  margin-block: -0.3em;
+}
+
+.sibling p {
+  flex-basis: 100%;
+  font: 400 1.02em/1.3 var(--font-serif);
+  text-wrap: balance;
+}
+
+/* The sheet with Anthropic's words, let into the panel. In a narrow window it is the reading page's
+   own, over the foot of the page (read/read.css). */
+@media (min-width: 56.01em) {
+  .map .pane--map {
+    --surface: var(--sheet);
+    --pane-inset: calc(1.3 * var(--u));
+    position: static;
+    height: auto;
+    min-height: 0;
+    margin: 0.55em 0.55em 0.55em 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: calc(0.45 * var(--u));
+  }
+
+  /* Its type grows with the map, as the rest of the panel does. */
+  .map .pane--map .tabs {
+    padding-left: var(--pane-inset);
+  }
+
+  .map .pane--map .tabs .tabs__tab {
+    padding: 0.75em 0.8em 0.7em;
+    font-size: max(15px, 1.02 * var(--u));
+  }
+
+  .map .pane--map .tabs .tabs__tab:first-child {
+    margin-left: -0.8em;
+  }
+
+  .map .pane--map :is(.view, .dock) {
+    --fs-main: calc(1.34 * var(--u));
+    --fs-row: calc(1.16 * var(--u));
+    --fs-side: calc(1.12 * var(--u));
+    --fs-label: max(15px, 1.02 * var(--u));
+  }
+
+  /* The drawing is one composition at every size: the titles on the cards, and under them the reason
+     for the link that is pointed at. */
+  .map .pane--map .dock {
+    --fs-card: max(14.5px, 0.96 * var(--u));
+  }
+
+  .map .pane--map .lg__world {
+    column-gap: calc(2.4 * var(--u));
+    padding-block: calc(0.9 * var(--u));
+  }
+
+  .map .pane--map .lg__col {
+    gap: calc(1 * var(--u));
+  }
+
+  .map .pane--map .lg__group {
+    gap: calc(0.45 * var(--u));
+  }
+
+  .map .pane--map .lg__why {
+    display: none;
+  }
+
+  .map .pane--map .dock__why {
+    display: block;
+  }
+}
+
+/* Nothing can be pointed at with a finger. */
+@media (hover: none) {
+  .pane .dock__hint {
+    display: none;
+  }
+}
+
+.words {
+  margin: 0;
+}
+
+/* The sentence before the list that a passage stands in. */
+.words .words__lead {
+  color: var(--ink-2);
+}
+
+.words .quote {
+  display: grid;
+  gap: 0.5em;
+  max-inline-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  font-size: var(--fs-main);
+  line-height: 1.46;
+}
+
+/* An item of a list has the mark it has in the constitution. */
+.words p[data-marker] {
+  position: relative;
+  padding-left: 1.15em;
+}
+
+.words p[data-marker]::before {
+  content: attr(data-marker);
+  position: absolute;
+  left: 0.1em;
+  color: var(--ink-2);
+}
+
+.words figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 1.2em;
+  margin-top: 0.9em;
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+}
+
+.map .words figcaption a {
+  color: var(--comparison);
+}
+
+/* ---- Under a pointer ---- */
+
+.area,
+.other__bar,
+.join,
+.point,
+.map :is(.area__topic, .topic__name a, .mains__point, .sibling__name) {
+  transition: background-color var(--t-hover) var(--ease-out), color var(--t-hover) var(--ease-out);
+}
+
+/* Once it has moved since the last press (still.ts). */
+@media (hover: hover) and (pointer: fine) {
+  :where(html:not([data-still])) .area:has(.area__name a:hover),
+  :where(html:not([data-still])) .other__bar:has(.other__name:hover) {
+    background: color-mix(in oklab, var(--tone) 9%, var(--panel));
+  }
+
+  :where(html:not([data-still])) .join:hover {
+    background: color-mix(in oklab, var(--ink) 6%, transparent);
+  }
+
+  :where(html:not([data-still])) .map .point:not([aria-current]):hover {
+    background: color-mix(in oklab, var(--tone) 12%, transparent);
+    color: var(--ink);
+  }
+
+  :where(html:not([data-still])) .map :is(.area__topic, .topic__name a, .mains__point, .sibling__name):hover {
+    color: var(--tone);
+  }
+
+  :where(html:not([data-still])) .changes :is(.changed__main, .changed__others) a:hover {
+    background: color-mix(in oklab, var(--tone) 12%, transparent);
+  }
+
+  :where(html:not([data-still])) .map .folio:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+
+  :where(html:not([data-still])) .path__up:hover svg {
+    color: var(--ink);
+    translate: -0.2em;
+  }
+}
+
+/* A ring and its line in the sheet answer together. */
+:is(.ring, .linked dd)[data-at]::before,
+.ring:focus-visible::before,
+.point[data-at]:not([data-main])::before {
+  outline-color: var(--ink);
+}
+
+.map .linked [data-at] a {
+  color: var(--tone);
+}
+
+.map .point[data-at]:not([aria-current]) {
+  background: color-mix(in oklab, var(--tone) 12%, transparent);
+}
+
+/* ---- Going closer (turn.ts). The pressed area grows over the others, which draw back to their bars.
+   What both levels show moves; every other word goes first, and then the next level's words come ---- */
+
+:is(.map__top h1 > span, .area__name, .area__topic, .topic__name, .other__name, .opened h1) {
+  width: fit-content;
+}
+
+/* The next level can be pressed while it comes. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: 440ms;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+::view-transition-old(*) {
+  animation-duration: 130ms;
+}
+
+/* By then the names are all but in their places, so none of them crosses the words. */
+::view-transition-new(*) {
+  animation-duration: 210ms;
+  animation-delay: 240ms;
+  animation-fill-mode: both;
+  animation-timing-function: ease-out;
+}
+
+/* An area changes size, and what is on it keeps its own, at the same corner. */
+::view-transition-group(.area) {
+  overflow: clip;
+  border-radius: var(--turn-corner);
+}
+
+::view-transition-old(.area),
+::view-transition-new(.area) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+}
+
+/* A name has the same words on both levels: it is never seen twice. The bar across the top stays as it is. */
+::view-transition-old(.name),
+::view-transition-old(.topic),
+::view-transition-old(.title),
+::view-transition-old(.bar) {
+  display: none;
+}
+
+::view-transition-new(.name),
+::view-transition-new(.topic),
+::view-transition-new(.title),
+::view-transition-new(.bar) {
+  animation: none;
+}
+
+::view-transition-group(.area.first) {
+  z-index: 1;
+}
+
+::view-transition-group(.name.first),
+::view-transition-group(.topic.first),
+::view-transition-group(.title) {
+  z-index: 2;
+}
+
+::view-transition-group(.bar) {
+  z-index: 3;
+}
+
+/* ---- Narrower windows: the page scrolls ---- */
+
+@media (max-width: 70em) {
+  .map {
+    /* It grows with the reader's own text size, until the longest names would no longer fit. */
+    --u: min(clamp(0.875rem, 2vw, 1.0625rem), 2.6vw);
+    height: auto;
+    min-height: calc(100dvh - var(--topbar-h));
+    padding-bottom: calc(2 * var(--u));
+  }
+
+  /* Two areas and, under each, the one it is joined to; then the other four the same way. */
+  .map[data-level="whole"] {
+    --over: 0px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+    align-content: start;
+    column-gap: 0.16em;
+  }
+
+  .map__top {
+    grid-column: 1 / -1;
+  }
+
+  .band,
+  .joins {
+    display: contents;
+  }
+
+  .map__top + .band > * {
+    order: 1;
+  }
+
+  .joins > * {
+    order: 2;
+  }
+
+  .joins + .band > * {
+    order: 3;
+  }
+
+  .map__top + .band > :nth-child(n + 3) {
+    order: 4;
+    margin-top: 1.4em;
+  }
+
+  .joins > :nth-child(n + 3) {
+    order: 5;
+  }
+
+  .joins + .band > :nth-child(n + 3) {
+    order: 6;
+  }
+
+  .area:nth-child(odd) {
+    border-radius: var(--corner) 0 0 var(--corner);
+  }
+
+  .area:nth-child(even) {
+    border-radius: 0 var(--corner) var(--corner) 0;
+  }
+
+  .map .area__topics {
+    padding-top: 1.4em;
+  }
+
+  .joins .join {
+    min-height: 5.2em;
+    padding-block: 0.7em;
+  }
+
+  /* What is opened comes first, then the other areas. */
+  .map:is([data-level="area"], [data-level="topic"]) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .opened {
+    order: 1;
+  }
+
+  .others {
+    order: 2;
+  }
+
+  .opened + .others {
+    order: 3;
+  }
+
+  /* After an area they are panels, each with its sentence in it. */
+  .map[data-level="area"] .others {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+    margin-top: 0.16em;
+  }
+
+  .map[data-level="area"] .others[data-row="top"] {
+    margin-top: 1em;
+  }
+
+  .map[data-level="area"] .other:nth-child(3):last-child {
+    grid-column: 1 / -1;
+  }
+
+  .others .other__bar {
+    border-radius: 0 !important;
+  }
+
+  .map[data-level="area"] .others .other {
+    flex-direction: column;
+    justify-content: flex-start;
+    background: var(--panel);
+  }
+
+  .map[data-level="area"] .other__bar {
+    height: auto;
+    padding-top: 0.75em;
+    background: none;
+  }
+
+  .map[data-level="area"] .other .join {
+    height: auto;
+    padding: 0.15em var(--pad) 0.85em;
+  }
+
+  .other .join::before {
+    content: none;
+  }
+
+  .opened__topics {
+    --fit: 1.04 !important;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fit, minmax(min(14.5em, 100%), 1fr));
+    row-gap: 1.8em;
+  }
+
+  /* What changed: two areas to a row. */
+  .map[data-level="changes"] {
+    display: block;
+  }
+
+  .changes {
+    --fit: 1.04 !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+  }
+
+  .changes .area:nth-child(odd) {
+    border-radius: var(--corner) 0 0 var(--corner);
+  }
+
+  .changes .area:nth-child(even) {
+    border-radius: 0 var(--corner) var(--corner) 0;
+  }
+
+  /* A topic: the list and the words side by side, and a long point takes two lines. */
+  .map[data-level="topic"] .opened {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+
+  .points,
+  .points[data-roomy] {
+    --row: calc(1.06 * var(--u));
+    --gap: calc(0.7 * var(--u));
+  }
+
+  .siblings {
+    flex-wrap: wrap;
+    gap: 0.3em 1.5em;
+    margin-top: 1.4em;
+  }
+
+  /* After a topic they are names, as many to a line as there is room for. */
+  .map[data-level="topic"] .others {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0.16em 0 0;
+  }
+
+  .map[data-level="topic"] .others[data-row="top"] {
+    margin-top: 1em;
+  }
+
+  .map[data-level="topic"] .other {
+    flex: 1 0 auto;
+  }
+}
+
+@media (min-width: 56.01em) and (max-width: 70em) {
+  /* What changed: the title over both columns, and a paragraph over each. */
+  .map[data-level="changes"] .map__top {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 0.35em 1.7em;
+  }
+
+  .map[data-level="changes"] .map__top h1 {
+    grid-column: 1 / -1;
+  }
+
+  /* The words stay beside the list while the page scrolls, and stand whole in the window before it does. */
+  .map .pane--map {
+    position: sticky;
+    top: calc(var(--bar-over) + 0.55em);
+    align-self: start;
+    height: max(20em, 100dvh - var(--topbar-h) - 6.4em);
+  }
+}
+
+@media (max-width: 56em) {
+  .map__top {
+    flex-wrap: wrap;
+    gap: 0.35em 1.7em;
+  }
+
+  .map__top p {
+    flex-basis: 100%;
+  }
+
+  .path nav {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    gap: 0.2em 0.9em;
+  }
+
+  /* Over what comes after it, for the words that lie over the foot of the page are inside it. */
+  .map[data-level="topic"] .opened {
+    position: relative;
+    z-index: 1;
+    display: block;
+  }
+
+  .map .point {
+    margin-right: -0.55em;
+    padding-right: 0.55em;
+    border-radius: 0.35em;
+  }
+
+  /* The last points can be scrolled above Anthropic's words, which lie over the foot of the page. */
+  html:not([data-sideways]) .map:has(.pane) {
+    padding-bottom: calc(50dvh + 2em);
+  }
+
+  html:not([data-sideways]) .map:has(.pane[data-view="graph"]) {
+    padding-bottom: calc(68dvh + 2em);
+  }
+}
+
+@media (max-width: 40em) {
+  .map {
+    --u: min(0.9375rem, 5.6vw);
+    --pad: calc(1.15 * var(--u));
+    padding-inline: var(--space-4);
+  }
+
+  /* The areas one under another, by name and by what the constitution says there: in pairs, with the
+     sentence that joins the two between them. */
+  .map[data-level="whole"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .map__top + .band > :nth-child(1) {
+    order: 1;
+  }
+
+  .joins > :nth-child(1) {
+    order: 2;
+  }
+
+  .joins + .band > :nth-child(1) {
+    order: 3;
+  }
+
+  .map__top + .band > :nth-child(2) {
+    order: 4;
+  }
+
+  .joins > :nth-child(2) {
+    order: 5;
+  }
+
+  .joins + .band > :nth-child(2) {
+    order: 6;
+  }
+
+  .map__top + .band > :nth-child(3) {
+    order: 7;
+  }
+
+  .joins > :nth-child(3) {
+    order: 8;
+  }
+
+  .joins + .band > :nth-child(3) {
+    order: 9;
+  }
+
+  .map__top + .band > :nth-child(4) {
+    order: 10;
+  }
+
+  .joins > :nth-child(4) {
+    order: 11;
+  }
+
+  .joins + .band > :nth-child(4) {
+    order: 12;
+  }
+
+  .map .area__topics,
+  .map__dots {
+    display: none;
+  }
+
+  .map__top h1 {
+    font-size: min(1.95em, 9.6vw);
+  }
+
+  .map .band > .area {
+    margin: 0;
+    padding-block: 0.85em 0.95em;
+    border-radius: var(--corner) var(--corner) 0 0;
+  }
+
+  .map .joins + .band > .area {
+    margin-bottom: 1.1em;
+    border-radius: 0 0 var(--corner) var(--corner);
+  }
+
+  .joins .join {
+    min-height: 0;
+    padding-block: 0.85em;
+  }
+
+  .area__name {
+    font-size: 1.3em;
+  }
+
+  .area__says {
+    margin-top: 0.2em;
+  }
+
+  .area__says p {
+    font-size: 1.14em;
+  }
+
+  .path__up {
+    font-size: 1.16em;
+  }
+
+  .map[data-level="area"] .others,
+  .changes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .changes .area:nth-child(n) {
+    border-radius: var(--corner);
+  }
+}
+
+/* A finger needs taller rows than a pointer does. */
+html[data-touch] .changed__others a {
+  padding-block: 0.5em;
+}
+
+html[data-touch] .map .point {
+  padding-block: 0.5em;
+}
+
+html[data-touch] .points__row .dots {
+  height: 2.28em;
+}
+
+html[data-touch] .point:not([data-main])::before {
+  top: 1.14em;
+}
+
+html[data-touch] .points {
+  --gap: calc(0.3 * var(--u));
+}
+
+html[data-touch] .map .mains {
+  gap: 0.95em;
+}
+
+html[data-touch] .map .mains ul {
+  gap: 0.7em;
+  margin-top: 0.7em;
+}

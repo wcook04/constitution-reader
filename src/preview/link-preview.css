@@ -1,0 +1,66 @@
+/* The picture for link previews, at its own size: nothing here scales with a window. */
+
+.card {
+  display: grid;
+  width: 1200px;
+  height: 630px;
+  padding: 26px 28px 28px;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: auto 5fr 6fr;
+  gap: 12px 4px;
+  background: var(--ground);
+  color: var(--ink);
+}
+
+.card header {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  grid-column: 1 / -1;
+  margin-bottom: 6px;
+}
+
+.card h1 {
+  flex: none;
+  margin: 0;
+  font: 500 54px/1.1 var(--font-serif);
+  letter-spacing: -0.014em;
+}
+
+.card header p {
+  margin: 0;
+  color: var(--ink-2);
+  font: 400 25px/1.28 var(--font-sans);
+  text-wrap: balance;
+}
+
+.card section {
+  padding: 14px 10px 0 17px;
+  background: var(--panel);
+}
+
+.card section:nth-of-type(4n + 1) {
+  border-radius: 12px 0 0 12px;
+}
+
+.card section:nth-of-type(4n) {
+  border-radius: 0 12px 12px 0;
+}
+
+.card h2 {
+  margin: 0 0 8px;
+  color: var(--tone);
+  font: 600 29px/1.12 var(--font-sans);
+  letter-spacing: -0.014em;
+  text-wrap: wrap;
+}
+
+.card section p {
+  margin: 0;
+  font: 400 26px/1.2 var(--font-serif);
+}
+
+.card em {
+  color: var(--tone);
+  font-style: normal;
+}

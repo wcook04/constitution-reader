@@ -1,0 +1,157 @@
+/* The site's colours, type and spacing, from the Frontier Essay Reader. DESIGN.md has the rules for
+   using them. The colours were chosen in OKLCH and checked for WCAG contrast against the ground in
+   both schemes. The ground, surfaces, rules and inks are the ones Will Cook's websites share
+   (https://github.com/wcook04/wcook04.github.io/blob/main/docs/family.md): warm paper and violet ink
+   by day, violet ground and bone ink at night. An area's colour and the ground of its panel,
+   --tone-<area> and --panel-<area>, come with the data (corpus.tsx). */
+
+/* The first screen paints before its typefaces arrive. These system faces, scaled to the same line
+   widths, keep nearly every line break when they do. */
+@font-face {
+  font-family: "STIX fallback";
+  src: local("Times New Roman"), local("Times");
+  size-adjust: 105%;
+}
+
+@font-face {
+  font-family: "Source Sans fallback";
+  src: local("Arial"), local("Helvetica");
+  size-adjust: 93.2%;
+}
+
+:root {
+  color-scheme: light;
+
+  /* The serif is for Anthropic's words, for headings and for the lines of the map that are read as
+     sentences. The sans is for names, notes and controls. */
+  --font-serif: "STIX Two Text", "STIX fallback", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Source Sans 3 Variable", "Source Sans 3", "Source Sans fallback", -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Sizes of type. Nothing a reader must read is smaller than --fs-sm. */
+  --fs-xs: 0.75rem; /* 12px */
+  --fs-sm: 0.8125rem; /* 13px */
+  --fs-ui: 0.875rem; /* 14px: controls */
+  --fs-base: 1rem; /* 16px */
+  --fs-card: 1.0625rem; /* 17px */
+  --fs-h3: 1.25rem; /* 20px */
+  --fs-h1: 2.125rem; /* 34px */
+  --lh-tight: 1.16;
+  --lh-ui: 1.45;
+  --measure: 37rem;
+  /* A line of notes: about 80 characters of the sans face, whatever its size. */
+  --line: 34em;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+
+  --radius-s: 4px;
+  --radius-card: 7px;
+  --radius-m: 8px;
+  --radius-l: 12px;
+
+  /* Motion: each change says where something came from, then stops. */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-move: cubic-bezier(0.45, 0, 0.2, 1);
+  --t-press: 120ms; /* press and hover feedback */
+  --t-hover: 120ms;
+  --t-state: 160ms; /* a colour or a label changes */
+  --t-panel: 200ms;
+
+  --topbar-h: 3.5rem;
+  --quote-fs: 1.0625rem;
+
+  /* Day. */
+  --ground: #f8f0e2;
+  --surface: #fffdf7;
+  --raised: #fffefa;
+  --rule: #eaddc9;
+  --rule-strong: #d9c7ae;
+  --ink: #191520;
+  --ink-2: #544d5d;
+  --ink-3: #6d6473;
+  /* The line round a control that has no fill (a button, a field): 3:1 or more against every surface
+     it sits on (WCAG 1.4.11). Decorative rules are --rule and --rule-strong. */
+  --rule-control: #938067;
+
+  /* Amber marks what the reader has chosen, and nothing else. --comparison, a blue, marks the other
+     text: the links that cross over. */
+  --lit: #a25200;
+  --lit-wash: #fae4c7;
+  --lit-line: #c9761a;
+  --comparison: #1558a4;
+  --lit-glow: rgb(201 118 26 / 0);
+  /* The wash under selected words: faint, so that the words keep their full contrast. */
+  --pin-wash: color-mix(in oklab, var(--lit-line) 20%, transparent);
+  --focus-ring: 2px solid var(--lit);
+
+  /* The lines between two passages on the Graph tab, 3:1 or more against the ground. */
+  --rel-supports: #7c858f;
+
+  /* The cards on the Graph tab. */
+  --card: var(--raised);
+  --card-border: #d4c7b4;
+  --card-shadow: 0 1px 0 rgb(25 21 32 / 0.03), 0 2px 6px -2px rgb(25 21 32 / 0.08);
+  --card-shadow-lift: 0 1px 0 rgb(25 21 32 / 0.04), 0 10px 24px -10px rgb(25 21 32 / 0.22);
+
+  --shadow-sheet: 0 1px 0 rgb(25 21 32 / 0.04), 0 8px 28px -12px rgb(25 21 32 / 0.22);
+  --scrim: rgb(248 240 226 / 0.86);
+}
+
+/* Night, chosen with the switch, then night because the reader's system asks for it. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #1c1526;
+  --surface: #272132;
+  --raised: #2f2839;
+  --rule: #363040;
+  --rule-strong: #484251;
+  --ink: #f2e6d4;
+  --ink-2: #bcb8c6;
+  --ink-3: #a6a2b1;
+  --rule-control: #787383;
+  --lit: #fab250;
+  --lit-wash: #3d290e;
+  --lit-line: #f3a43a;
+  --comparison: #86c7ff;
+  --lit-glow: rgb(243 164 58 / 0.28);
+  --pin-wash: color-mix(in oklab, var(--lit-line) 28%, transparent);
+  --rel-supports: #6a7581;
+  --card-border: #413b4b;
+  --card-shadow: 0 1px 0 rgb(0 0 0 / 0.25), 0 2px 8px -2px rgb(0 0 0 / 0.45);
+  --card-shadow-lift: 0 1px 0 rgb(0 0 0 / 0.3), 0 14px 30px -12px rgb(0 0 0 / 0.75);
+  --shadow-sheet: 0 1px 0 rgb(0 0 0 / 0.3), 0 12px 32px -14px rgb(0 0 0 / 0.7);
+  --scrim: rgb(28 21 38 / 0.86);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ground: #1c1526;
+    --surface: #272132;
+    --raised: #2f2839;
+    --rule: #363040;
+    --rule-strong: #484251;
+    --ink: #f2e6d4;
+    --ink-2: #bcb8c6;
+    --ink-3: #a6a2b1;
+    --rule-control: #787383;
+    --lit: #fab250;
+    --lit-wash: #3d290e;
+    --lit-line: #f3a43a;
+    --comparison: #86c7ff;
+    --lit-glow: rgb(243 164 58 / 0.28);
+    --pin-wash: color-mix(in oklab, var(--lit-line) 28%, transparent);
+    --rel-supports: #6a7581;
+    --card-border: #413b4b;
+    --card-shadow: 0 1px 0 rgb(0 0 0 / 0.25), 0 2px 8px -2px rgb(0 0 0 / 0.45);
+    --card-shadow-lift: 0 1px 0 rgb(0 0 0 / 0.3), 0 14px 30px -12px rgb(0 0 0 / 0.75);
+    --shadow-sheet: 0 1px 0 rgb(0 0 0 / 0.3), 0 12px 32px -14px rgb(0 0 0 / 0.7);
+    --scrim: rgb(28 21 38 / 0.86);
+  }
+}

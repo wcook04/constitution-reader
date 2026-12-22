@@ -1,0 +1,33 @@
+{
+  "name": "constitution-reader",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A map and reader for Claude's Constitution (December 2026).",
+  "homepage": "https://wcook04.github.io/constitution-reader/",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/source-sans-3": "5.3.1",
+    "@fontsource/stix-two-text": "5.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "6.1.2",
+    "typescript": "6.0.3",
+    "vite": "8.4.5",
+    "vitest": "5.0.5"
+  }
+}

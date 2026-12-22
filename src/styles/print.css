@@ -1,0 +1,117 @@
+/* On paper: dark ink on white, whichever scheme is on the screen, and none of the controls. The map is
+   one sheet. A text is printed alone, with the page numbers of Anthropic's PDF beside it. ":root:root"
+   puts these rules above the ones for the screen, some of which load after this file. */
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  :root:root:root {
+    color-scheme: light;
+    --ground: #fff;
+    --surface: #fff;
+    --raised: #fff;
+    --rule: #d9d3dd;
+    --rule-strong: #bdb5c3;
+    --ink: #191520;
+    --ink-2: #453e4e;
+    --ink-3: #5d5565;
+    --lit: #a25200;
+    --lit-wash: transparent;
+    --lit-line: #c9761a;
+    --pin-wash: transparent;
+    --comparison: #1558a4;
+    --topbar-h: 0px;
+    font-size: 15px;
+    background: #fff;
+  }
+
+  .topbar,
+  .skip-link,
+  .tour,
+  .topic-tip,
+  .contents,
+  .read__where,
+  .rail,
+  .signs,
+  .s::before,
+  .pane__top,
+  .pane__bar,
+  .path > p,
+  .path__up > svg,
+  .map__how,
+  .essay__how,
+  .glp__find,
+  .map[data-level="topic"] :is(.others, .siblings),
+  .read > .pane,
+  .pane--map[data-view="graph"] {
+    display: none !important;
+  }
+
+  .read,
+  .read__column,
+  .essay {
+    display: block;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .essay {
+    padding-left: 3rem;
+  }
+
+  :root:root .blk__n {
+    display: block;
+    right: auto;
+    left: -3rem;
+    color: var(--ink-3);
+    font-weight: 400;
+  }
+
+  :root:root .blk--list_item[data-depth="1"] .blk__n {
+    left: -4.9rem;
+  }
+
+  /* The words of the chosen point stand under the list, whole. */
+  :root:root .map .pane--map {
+    position: static;
+    width: auto;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    overflow: visible;
+    border: 0;
+    box-shadow: none;
+  }
+
+  :root:root .map .pane--map .pane__body {
+    height: auto;
+    overflow: visible;
+    mask-image: none;
+  }
+
+  :is(h1, h2, h3) {
+    break-after: avoid;
+  }
+
+  :is(.area, .column, .mains > li, .points__all > li, .gl > li) {
+    break-inside: avoid;
+  }
+
+  :root:root :is(.app, main, .map, .page) {
+    min-height: 0;
+    padding-bottom: 0 !important;
+  }
+
+  .map[data-level="whole"] {
+    zoom: 0.8;
+  }
+
+  /* Each dot in its area's colour. */
+  .map :is(.dots, .dots *) {
+    print-color-adjust: exact;
+  }
+}

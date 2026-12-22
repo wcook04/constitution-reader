@@ -1,0 +1,217 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* One quiet scrollbar for every scroller, day and night. An element that wants none says so. */
+* {
+  scrollbar-width: thin;
+}
+
+html {
+  scrollbar-color: var(--rule-strong) transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--bar-over) + 16px);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: var(--lh-ui);
+  font-feature-settings: "kern" 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* A word is only broken where it is wider than its whole line. */
+  overflow-wrap: break-word;
+}
+
+/* Suppresses transitions for the frame in which the scheme flips. */
+.no-transitions *,
+.no-transitions *::before,
+.no-transitions *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:where(a, button, [tabindex], input, select, summary):where(:focus-visible) {
+  outline: 2px solid var(--lit);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: var(--lit-wash);
+  color: var(--ink);
+}
+
+/* .sr-only is the family markup's name for the same thing (docs/family.md). */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* What stays at the top of the window while the page scrolls under it. The browser takes the scroll
+   padding above to be covered, so the keyboard coming to one of these would scroll the page up, by the
+   bar's height each time, and lose the reader's place. The margins count them as standing just below. */
+.topbar :is(a, button),
+.pane__top button,
+.contents__hold button {
+  scroll-margin: calc(-1 * var(--bar-over) - 16px) 0 calc(var(--bar-over) + 16px);
+}
+
+/* Fixed to the window: focusing a link at the top of the page would scroll the reader's place away. */
+.skip-link {
+  position: fixed;
+  left: var(--space-4);
+  top: 0;
+  z-index: 100;
+  padding: var(--space-2) var(--space-3);
+  background: var(--ink);
+  color: var(--ground);
+  border-radius: var(--radius-s);
+  text-decoration: none;
+  transform: translateY(-110%);
+}
+
+.skip-link:focus {
+  top: var(--space-2);
+  transform: none;
+}
+
+/* A quiet control: text with a hairline, never a filled slab. */
+.control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--rule-control);
+  border-radius: var(--radius-m);
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--fs-ui);
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color var(--t-press) var(--ease-out),
+    border-color var(--t-press) var(--ease-out),
+    transform var(--t-press) var(--ease-out);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.control:hover {
+  border-color: var(--ink-3);
+  background: color-mix(in oklab, var(--ink) 4%, transparent);
+}
+
+.control:active {
+  transform: scale(0.97);
+}
+
+.control[aria-pressed="true"],
+.control[aria-current="page"],
+.control[aria-selected="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.control--plain {
+  border-color: transparent;
+}
+
+.control--plain:hover {
+  border-color: transparent;
+}
+
+.kbd {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 1px 5px;
+  border: 1px solid var(--rule-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-s);
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  line-height: 1.3;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+/* No transition at all, rather than a very short one: every property of an element without a transition
+   of its own would then change a frame late, and what measures the page would read the old size. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The four sizes of a view, for every tab of the pane: main text, rows and quotations, side text, and
+   labels. They grow with the pane, so a wide pane gets large type across its whole width instead of a
+   narrow column beside a blank strip, and they follow the pane's width only: they never change from
+   one sentence to the next. Main text runs from 18px on a phone to about 26px in a 900px pane and 29px
+   at 1070px. Nothing is under 16px. They are in pixels because the root size itself grows on wide
+   windows, and the pane's width already carries that. Past about 1090px the main size stops at 30px;
+   the side text then keeps growing with the pane, so its lines stay under about 88 characters. */
+.view,
+.dock {
+  --fs-main: clamp(18px, 10px + 1.83cqi, 30px);
+  --fs-row: max(18px, calc(var(--fs-main) * 0.86));
+  --fs-side: max(18px, calc(var(--fs-main) * 0.8), 2.35cqi);
+  --fs-label: max(16px, calc(var(--fs-main) * 0.64));
+}
