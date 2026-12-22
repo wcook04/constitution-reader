@@ -1,15 +1,19 @@
-// Going closer. From one level of the map to the next the browser draws the change as one movement:
-// the area that was pressed grows where it stands, over the others, which draw back into strips above
-// and below it. What stands on both levels moves from its one place to the other: each area, its name,
-// and the topics that both show. Every other word goes before the next level's words come (map.css).
+// Going closer. From one level of the map to the next the browser draws the change as one movement: the
+// area that was pressed grows where it stands, over the others, which draw back into strips above and
+// below it. What stands on both levels moves from its one place to the other: each area, its name, the
+// topics that both show, and every dot (flight.ts). Every other word goes at once, and the next level's
+// words come after their dots (arrive.ts).
 //
-// There is no movement on a phone, for a reader who asked for less of it, or in a browser that cannot
-// do it: the next level is then simply there.
+// From one page of the site to another the first fades into the second under the bar. A phone does that
+// between the levels of the map too. A reader who asked for less movement, or whose browser cannot do
+// it, has the next page at once.
 
 import { flushSync } from "react-dom";
 import { phone } from "../phone";
 import { pageName, type Route } from "../router";
-import { reducedMotion } from "../theme";
+import { dissolve, reducedMotion } from "../theme";
+import { arrive, makeRoom } from "./arrive";
+import { land, settled, takeOff } from "./flight";
 import { areaOf, standing } from "./names";
 import { rest } from "./still";
 
@@ -25,14 +29,34 @@ function call(moving: ReadonlySet<string>, first?: string): void {
   }
 }
 
-let latest: ViewTransition | undefined;
-
-export function turn(from: Route, to: Route, change: () => void): void {
+/** `drawn`: the browser has already shown the reader this change, as it does for a swipe back. */
+export function turn(from: Route, to: Route, change: () => void, drawn = false): void {
   rest();
-  const drawn = ({ view }: Route) => view === "map" || view === "changes";
-  const moves = drawn(from) && drawn(to) && pageName(from) !== pageName(to);
+  settled();
+  const still = drawn || reducedMotion() || document.hidden || !!document.querySelector(".tour");
+  const onMap = ({ view }: Route) => view === "map" || view === "changes";
+  const plain = () => {
+    land();
+    change();
+  };
   // The tour frames what a step is about at once, so nothing may still be moving.
-  if (!moves || phone() || reducedMotion() || document.hidden || document.querySelector(".tour") || !("startViewTransition" in document)) return change();
+  if (still) return plain();
+  if (pageName(from) === pageName(to)) {
+    // A phone shows every row all the time, and moves the page itself to keep the chosen one in sight.
+    if (to.view !== "map" || !to.topic || phone()) return change();
+    return makeRoom(() => flushSync(change));
+  }
+  if (!onMap(from) || !onMap(to) || phone()) {
+    land();
+    // The bar stays, unless the page was scrolled away from it.
+    const bar = new Set(phone() ? [] : ["bar"]);
+    call(bar);
+    return dissolve("page", () => {
+      flushSync(change);
+      call(bar);
+    }, () => call(new Set()));
+  }
+  if (!("startViewTransition" in document)) return plain();
   const [was, next] = [standing(from), standing(to)];
   const both = new Set([...was].filter((name) => next.has(name)));
   // The area that opens is over the others; going back up, the one that closes.
@@ -40,19 +64,15 @@ export function turn(from: Route, to: Route, change: () => void): void {
   call(both, first);
   // The browser draws the movement outside the map, where the map's own measures don't reach.
   const map = document.querySelector(".map");
-  if (map) document.documentElement.style.setProperty("--turn-corner", getComputedStyle(map).getPropertyValue("--corner"));
-  const going = document.startViewTransition(() => {
+  const corner = map && getComputedStyle(map).getPropertyValue("--corner");
+  const flight = takeOff();
+  dissolve("map", () => {
     flushSync(change);
     call(both, first);
-  });
-  latest = going;
-  // A second press ends the first movement early, which the browser reports as an error.
-  const quiet = () => undefined;
-  going.ready.catch(quiet);
-  going.updateCallbackDone.catch(quiet);
-  going.finished.catch(quiet).finally(() => {
-    if (latest !== going) return;
+    arrive(both, flight.plan());
+  }, () => {
     call(new Set());
     document.documentElement.style.removeProperty("--turn-corner");
-  });
+  }, flight.go);
+  if (corner) document.documentElement.style.setProperty("--turn-corner", corner);
 }

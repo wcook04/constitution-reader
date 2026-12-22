@@ -18,6 +18,7 @@ import { LocalGraph } from "../graph/LocalGraph";
 import { countLinks, FIRST, firstOf, groupsAround } from "../graph/neighbours";
 import { focusByKeys, moveFocus, nextTab, usingKeys } from "../keys";
 import { href, PANES, TO_CHANGES, type PaneView } from "../router";
+import { useThumb } from "../thumb";
 import { CHANGES, GRAPH, PANE, READING, TAB } from "../words";
 import { useEdges } from "./edges";
 import { OutGlyph } from "./glyphs";
@@ -377,8 +378,9 @@ export const shownTab = (passage: Passage | undefined, view: PaneView): PaneView
  */
 export function Tabs({ shown, has, names = TAB, disabled = false, onView }: { shown: PaneView; has: Record<PaneView, boolean>; names?: Record<PaneView, string>; disabled?: boolean; onView(view: PaneView): void }) {
   const open = PANES.filter((tab) => has[tab]);
+  const row = useThumb<HTMLDivElement>(`[aria-selected="true"]`, `${shown}:${open.length}`);
   return (
-    <div className="tabs" role="tablist" aria-label="What to show for these words" onKeyDown={(event) => {
+    <div ref={row} className="tabs" role="tablist" aria-label="What to show for these words" onKeyDown={(event) => {
       if (!focusByKeys() || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
       const next = open[nextTab(event.key, open.indexOf(shown), open.length) ?? -1];
       if (!next || disabled) return;

@@ -99,6 +99,7 @@ main:focus {
 /* The map and the full text as one segmented switch, after the VP–VNP reader's paper switch
    (vp-vnp-reader/web/paper-switch.css): the one open is a quiet tint with an ink rule, the other a link. */
 .essay-switch {
+  position: relative;
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -143,6 +144,31 @@ a.essay-switch__option:active {
   box-shadow: inset 0 -2px 0 var(--ink);
   color: var(--ink);
   font-weight: 600;
+}
+
+/* The mark slides from one view to the next (thumb.ts). */
+.essay-switch[data-thumb] .essay-switch__option[aria-current="page"] {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+.essay-switch[data-thumb]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--at-w);
+  height: var(--at-h);
+  border: 1px solid color-mix(in oklab, var(--ink) 16%, transparent);
+  border-radius: calc(var(--radius-m) - 3px);
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+  box-shadow: inset 0 -2px 0 var(--ink);
+  translate: var(--at-x) var(--at-y);
+}
+
+.essay-switch[data-thumb="moves"]::before {
+  transition: translate 320ms cubic-bezier(0.3, 0.7, 0.1, 1), width 320ms cubic-bezier(0.3, 0.7, 0.1, 1);
 }
 
 /* Where there is no room for the switch's fourth view, in the narrowest windows and beside the contents
@@ -528,6 +554,33 @@ a.essay-switch__option:active {
 
 .sheet::backdrop {
   background: var(--scrim);
+}
+
+/* A sheet over the page is there at once, and settles. */
+dialog[open] {
+  animation: sheet-in 180ms var(--ease-out);
+}
+
+dialog[open]::backdrop {
+  animation: term-tip-in 180ms var(--ease-out);
+}
+
+.topbar-menu {
+  transform-origin: top left;
+  animation: sheet-in 140ms var(--ease-out);
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    scale: 0.985;
+    translate: 0 -5px;
+  }
+}
+
+/* From one name or dot to the next the open card goes along. */
+.topic-tip {
+  transition: left 130ms var(--ease-out), top 130ms var(--ease-out);
 }
 
 /* The title and Close stay while the words scroll under them. */

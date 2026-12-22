@@ -21,7 +21,7 @@ The areas stand in two rows of four. Each has its own color, its name, one line 
 
 A line joins each area to the one below it, with a sentence on where the two meet. Pressing the sentence opens the passage it comes from.
 
-Pointing at a topic or a dot puts its own line where the area’s line stood, and only the points linked to it stay bright. Nothing on the page moves or is covered. In a tall window each topic has its line under its name from the start.
+Pointing at a topic or a dot puts its own line where the area’s line stood, and only the points linked to it stay bright. The nearest dots answer first. Nothing on the page changes its place or is covered. In a tall window each topic has its line under its name from the start.
 
 ### An area
 
@@ -78,7 +78,11 @@ The tour is six steps on the real pages, from an area to a sentence of the full 
 - A link inside the site leaves a “Back to” button in the top bar. It returns to the page and the height where the link was pressed.
 - `←` and `→` go to the previous or next point or sentence, `1` to `3` change the tab, `/` opens the search and `?` starts the tour. A switch in About this site turns the single keys off.
 - One turn of the mouse wheel over an area or a topic opens it, and one the other way goes back. It does this only where the page itself has nothing to scroll.
-- From one level of the map to the next, what stands on both moves to its new place in 440 ms. Nothing moves by itself, or on a phone, or when the reader’s system asks for less motion.
+- From one level of the map to the next, what stands on both moves to its new place in 560 ms: each area, its name, the topics and every dot. A dot is the same point on every level, so it goes to the sentence it stands for, and the sentence comes after it (`map/flight.ts`, `map/arrive.ts`).
+- On the first sight of the whole map in a visit, the dots stand in one row, in the constitution’s order, and then go to their topics. It takes under two seconds, the words can be read all the while, and going anywhere ends it. Nothing else moves by itself.
+- The mark of what is chosen slides to the next choice, in the bar, the tabs and the list of points (`thumb.ts`).
+- Between the map, the texts and “What changed”, the first page goes before the second comes. A phone does that between the levels of the map too, and its notes come up from the foot of the screen. Day and night fade into each other.
+- Nothing moves when the reader’s system asks for less motion, or while the tour changes the page.
 - Only a word or a short phrase is underlined. A longer link is known by its color or its background.
 
 ## Windows and phones
@@ -90,7 +94,7 @@ In a narrow window Anthropic’s words and the notes come up over the foot of th
 ## Before a change is published
 
 1. Run `npm test` and `npm run build`.
-2. Look at the map, one area, one topic, the full text and “What changed” at 1440 × 790, 1920 × 953 and 2560 × 1313, and on a phone at 390 × 844. Do it by day and at night.
+2. Look at the map, one area, one topic, the full text and “What changed” at 1440 × 790, 1920 × 953 and 2560 × 1313, and on a phone at 390 × 844. Do it by day and at night. If a movement changed, film it and look at single frames: no words over other words, no dot outside its panel, no empty panel.
 3. No word may be cut off, overlap another or run out of its panel, and each level of the map must fit in the three larger windows without scrolling.
 4. Press what you changed, then go back by the button, by Escape and by the browser’s Back.
 5. If the map looks different, take the pictures again with `scripts/pictures.mjs`.

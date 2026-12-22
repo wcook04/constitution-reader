@@ -102,7 +102,7 @@ export const Dots = memo(function Dots({ topic, groups, at, lit, ringed, cards, 
       onPointerDown={onPoint && ((event) => onPoint(nearest(event), true))} onPointerMove={onPoint && ((event) => onPoint(nearest(event), false))}>
       <svg viewBox={`0 0 ${w} ${h}`} style={{ width: size(w), height: size(h) }}>
         {spots.map(({ id, main, x, y }) => (
-          <g key={id} data-dim={lit && !lit.has(id) ? "" : undefined} data-at={id === at ? "" : undefined}>
+          <g key={id} data-dot={id} data-dim={lit && !lit.has(id) ? "" : undefined} data-lit={lit?.has(id) ? "" : undefined} data-at={id === at ? "" : undefined}>
             {ringed?.has(id) && <circle className="dots__ring" cx={x} cy={y} r={RING} />}
             <circle className={main ? "dots__main" : "dots__small"} cx={x} cy={y} r={id === at && !ringed?.has(id) ? POINTED : main ? MAIN : SMALL} />
             {cards && !main && <rect className="dots__spot" x={x - pitch / 2} y={y - LINE / 2} width={pitch} height={LINE} data-point-tip={id} data-point-bears={ringed?.get(id)} />}

@@ -22,6 +22,7 @@ import { useNarrow, usePhone, useTall } from "../phone";
 import { pageMark } from "../read/where";
 import { navigate, PANES, toArea, toTopic, type PaneView } from "../router";
 import { useEscape } from "../rows/place";
+import { useThumb } from "../thumb";
 import { useLayer } from "../way/layers";
 import { MAP, RELATION } from "../words";
 import { Dots, tail } from "./dots";
@@ -95,6 +96,8 @@ export function TopicLevel({ area, id, route }: { area: Area; id: string; route:
     if (narrow && chosen !== null) document.querySelector(".point[aria-current]")?.scrollIntoView({ block: "nearest" });
   }, [narrow, chosen, route.pane]);
 
+  const list = useThumb<HTMLOListElement>(".point[aria-current]", `${chosen}`);
+
   const links = passage?.links ?? NONE;
   /** Each linked point, and how it bears on the chosen one. */
   const ringed = useMemo(() => new Map(links.map(({ to, kind, out }) => [to, RELATION[kind][out ? "above" : "below"]])), [links]);
@@ -125,7 +128,7 @@ export function TopicLevel({ area, id, route }: { area: Area; id: string; route:
   const longest = Math.max(...order.map((each) => corpus.passages[each].title.length));
   const roomy = (lines + (groups.length - 1) * GAP) * POINT <= (tall ? TALL_ROOM : ROOM);
   const point = (each: number, main = false) => (
-    <a className="point" data-main={main ? "" : undefined} data-choice="" data-ringed={ringed.has(each) ? "" : undefined}
+    <a className="point" data-main={main ? "" : undefined} data-bead={main ? undefined : each} data-choice="" data-ringed={ringed.has(each) ? "" : undefined}
       data-at={lit === each ? "" : undefined} aria-current={each === chosen ? "true" : undefined} href={toTopic(id, `s${each}`)}>
       <span>{corpus.passages[each].title}</span>
       <span className="folio">{pageMark(corpus.editions.full.pageOf(`s${each}`))}</span>
@@ -142,7 +145,7 @@ export function TopicLevel({ area, id, route }: { area: Area; id: string; route:
             <h1 data-topic={id} data-turn={`topic-${id}`}>{label}</h1>
             <p className="opened__says">{says} <PageLink sentence={from[0]} /></p>
           </header>
-          <ol className="points__all" onPointerLeave={() => pointAt(null)}>
+          <ol ref={list} className="points__all" onPointerLeave={() => pointAt(null)}>
             {groups.map((group) => {
               const open = every || group.includes(chosen!);
               const [main, ...under] = group;

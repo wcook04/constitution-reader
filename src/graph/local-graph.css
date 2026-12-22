@@ -133,3 +133,28 @@
 .lg__word {
   white-space: nowrap;
 }
+
+/* The passage first, then the lines, then what they lead to, from its own side. */
+.lg__wires {
+  animation: lg-in 260ms 90ms var(--ease-out) backwards;
+}
+
+.lg__col--before,
+.lg__col--after {
+  animation: lg-in 280ms 40ms var(--ease-out) backwards;
+}
+
+.lg__col--before {
+  --from: 12px;
+}
+
+.lg__col--after {
+  --from: -12px;
+}
+
+@keyframes lg-in {
+  from {
+    opacity: 0;
+    translate: var(--from, 0);
+  }
+}

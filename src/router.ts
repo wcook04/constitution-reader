@@ -103,8 +103,8 @@ let shown: Route = parse(address);
 const listeners = new Set<() => void>();
 
 /** Called once, after way/way.ts listens: that settles which address the page is to see. `turn` makes the change. */
-export function installRoutes(turn: (from: Route, to: Route, change: () => void) => void): void {
-  const arrive = () => {
+export function installRoutes(turn: (from: Route, to: Route, change: () => void, drawn?: boolean) => void): void {
+  const arrive = (event: Event) => {
     // Back tells of itself twice.
     if (here() === address) return;
     address = here();
@@ -112,7 +112,7 @@ export function installRoutes(turn: (from: Route, to: Route, change: () => void)
     turn(shown, to, () => {
       shown = to;
       for (const listener of [...listeners]) listener();
-    });
+    }, event instanceof PopStateEvent && event.hasUAVisualTransition);
   };
   window.addEventListener("hashchange", arrive);
   window.addEventListener("popstate", arrive);

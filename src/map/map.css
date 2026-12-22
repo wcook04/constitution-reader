@@ -81,8 +81,19 @@ html:is([data-view="map"], [data-view="changes"]) body {
   overflow: visible;
 }
 
+/* `--wait`: the farther a dot is from what is pointed at, the later it answers (hand.ts). */
 .dots g {
-  transition: opacity var(--t-hover) var(--ease-out);
+  transition: opacity 180ms var(--ease-out) var(--wait, 0ms);
+}
+
+.dots circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 260ms var(--ease-out) var(--wait, 0ms), fill var(--t-hover) var(--ease-out);
+}
+
+.dots [data-lit]:not([data-at]) > circle:not(.dots__ring) {
+  transform: scale(1.22);
 }
 
 .dots__main,
@@ -146,6 +157,8 @@ html:is([data-view="map"], [data-view="changes"]) body {
 /* What is pointed at has its own line where another stood. */
 .map [data-off] {
   visibility: hidden;
+  opacity: 0;
+  transition: none;
 }
 
 /* ---- The whole map ---- */
@@ -194,6 +207,7 @@ html:is([data-view="map"], [data-view="changes"]) body {
 }
 
 .area__says p {
+  transition: opacity 160ms var(--ease-out);
   font: 400 min(1.3em + 0.016 * var(--over, 0px), 1.62em)/1.28 var(--font-serif);
   letter-spacing: -0.003em;
   text-wrap: balance;
@@ -202,6 +216,13 @@ html:is([data-view="map"], [data-view="changes"]) body {
 .area__instead {
   position: absolute;
   inset: 0 0 auto;
+  animation: words-in 130ms var(--ease-out);
+}
+
+@keyframes words-in {
+  from {
+    opacity: 0.25;
+  }
 }
 
 .map .area__topics {
@@ -731,6 +752,31 @@ html:is([data-view="map"], [data-view="changes"]) body {
   color: var(--lit);
 }
 
+/* It goes from one point to the next (thumb.ts). */
+.points__all {
+  position: relative;
+}
+
+.map .points__all[data-thumb] .point[aria-current] {
+  background: none;
+}
+
+.points__all[data-thumb]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--at-x);
+  width: var(--at-w);
+  height: var(--at-h);
+  border-radius: 0.35em 0 0 0.35em;
+  background: var(--sheet);
+  translate: 0 var(--at-y);
+}
+
+.points__all[data-thumb="moves"]::before {
+  transition: translate 240ms cubic-bezier(0.3, 0.7, 0.1, 1), height 240ms cubic-bezier(0.3, 0.7, 0.1, 1);
+}
+
 .points__row:has(> [aria-current]) .dots__main,
 .map .point[aria-current]::before {
   background: var(--lit);
@@ -961,6 +1007,11 @@ html:is([data-view="map"], [data-view="changes"]) body {
     background: color-mix(in oklab, var(--tone) 9%, var(--panel));
   }
 
+  .area:has(.area__name a:active),
+  .other__bar:has(.other__name:active) {
+    background: color-mix(in oklab, var(--tone) 17%, var(--panel));
+  }
+
   :where(html:not([data-still])) .join:hover {
     background: color-mix(in oklab, var(--ink) 6%, transparent);
   }
@@ -1011,54 +1062,65 @@ html:is([data-view="map"], [data-view="changes"]) body {
   width: fit-content;
 }
 
-/* The next level can be pressed while it comes. */
-::view-transition {
-  pointer-events: none;
+/* One curve and one time for everything that has two places (flight.ts has the same for the dots). */
+html[data-going="map"]::view-transition-group(*) {
+  animation-duration: 560ms;
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.1, 1);
 }
 
-::view-transition-group(*) {
-  animation-duration: 440ms;
-  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+/* The old words go. What takes their place has the same ground and no words yet, so its coming isn't
+   seen: they come one after another on the page itself (arrive.ts). */
+html[data-going="map"]::view-transition-old(*) {
+  animation: turn-out 70ms ease-out both;
+  mix-blend-mode: normal;
 }
 
-::view-transition-old(*) {
-  animation-duration: 130ms;
+html[data-going="map"]::view-transition-new(*) {
+  animation: turn-in 1ms 70ms both;
+  mix-blend-mode: normal;
 }
 
-/* By then the names are all but in their places, so none of them crosses the words. */
-::view-transition-new(*) {
-  animation-duration: 210ms;
-  animation-delay: 240ms;
-  animation-fill-mode: both;
-  animation-timing-function: ease-out;
+@keyframes turn-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes turn-in {
+  from {
+    opacity: 0;
+  }
 }
 
 /* An area changes size, and what is on it keeps its own, at the same corner. */
-::view-transition-group(.area) {
+html[data-going="map"]::view-transition-group(.area) {
   overflow: clip;
   border-radius: var(--turn-corner);
 }
 
-::view-transition-old(.area),
-::view-transition-new(.area) {
+html[data-going="map"]::view-transition-old(.area),
+html[data-going="map"]::view-transition-new(.area) {
   width: 100%;
   height: 100%;
   object-fit: none;
   object-position: left top;
 }
 
-/* A name has the same words on both levels: it is never seen twice. The bar across the top stays as it is. */
+/* A name has the same words on both levels: it is never seen twice. The bar across the top stays as it
+   is, and the dots are drawn on one canvas all the way. */
 ::view-transition-old(.name),
 ::view-transition-old(.topic),
 ::view-transition-old(.title),
-::view-transition-old(.bar) {
+::view-transition-old(.bar),
+::view-transition-old(flight) {
   display: none;
 }
 
-::view-transition-new(.name),
-::view-transition-new(.topic),
-::view-transition-new(.title),
-::view-transition-new(.bar) {
+html[data-going]::view-transition-new(.name),
+html[data-going]::view-transition-new(.topic),
+html[data-going]::view-transition-new(.title),
+html[data-going]::view-transition-new(.bar),
+html[data-going]::view-transition-new(flight) {
   animation: none;
 }
 
@@ -1068,12 +1130,29 @@ html:is([data-view="map"], [data-view="changes"]) body {
 
 ::view-transition-group(.name.first),
 ::view-transition-group(.topic.first),
-::view-transition-group(.title) {
+::view-transition-group(.title),
+::view-transition-group(flight) {
   z-index: 2;
 }
 
 ::view-transition-group(.bar) {
   z-index: 3;
+}
+
+/* The dots on their way (flight.ts), and the page's own, which are not seen meanwhile. */
+.flight {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  view-transition-name: flight;
+}
+
+html[data-flight] .dots circle,
+html[data-flight] .map [data-bead]::before {
+  opacity: 0;
 }
 
 /* ---- Narrower windows: the page scrolls ---- */

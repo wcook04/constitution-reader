@@ -15,7 +15,7 @@ import { MAP } from "../words";
 import { Dots, tail } from "./dots";
 import { useFit } from "./fit";
 import { Others, PageLink, Path, useUp } from "./Frame";
-import { areasOf, useHand, useLit, type Hand, type Point } from "./hand";
+import { areasOf, useHand, useLit, useRipple, type Hand, type Point } from "./hand";
 import { useWheel } from "./wheel";
 import { Says } from "./Whole";
 
@@ -39,6 +39,7 @@ export function AreaLevel({ area }: { area: Area }) {
   const [most, setMost] = useState(Infinity);
   const inWords = tall ? Math.max(FEW, ...counts.filter((count) => count <= most)) : FEW;
   const box = useFit({ tall, holds: inWords, over: () => inWords > FEW && setMost(inWords - 1), resized: () => setMost(Infinity) });
+  useRipple(box, hand);
   // A finger can't point at a dot without pressing it.
   const touch = useTouch();
   return (
@@ -84,7 +85,7 @@ function TopicColumn({ id, inWords, hand, lit, point }: { id: string; inWords: n
                 <Dots cards topic={id} groups={[every ? [main] : group]} at={every ? undefined : hand?.point} lit={every ? null : lit} onPoint={(nearest, now) => point({ topic: id, point: nearest }, now)} />
                 {words(main)}
               </div>
-              {every && under.length > 0 && <ul>{under.map((each) => <li key={each} className="mains__row" data-dim={dim([each])}>{words(each, true)}</li>)}</ul>}
+              {every && under.length > 0 && <ul>{under.map((each) => <li key={each} className="mains__row" data-bead={each} data-dim={dim([each])}>{words(each, true)}</li>)}</ul>}
             </li>
           );
         })}

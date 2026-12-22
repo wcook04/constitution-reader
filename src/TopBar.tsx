@@ -8,6 +8,7 @@ import { useCorpus } from "./corpus";
 import { href, TO_CHANGES, TO_MAP, toTopic, type Route } from "./router";
 import { ABOUT, CHANGES, HOW_TO, PAGE_NAME, READING, SEARCH, SITE_NAME, VIEWS } from "./words";
 import { setScheme, useScheme } from "./theme";
+import { useThumb } from "./thumb";
 import { usePeer, useWords } from "./read/place";
 import { SiteMark } from "./SiteMark";
 import { tour, useTour } from "./tourState";
@@ -159,6 +160,7 @@ export function TopBar({ route, onSearch, onAbout }: { route: Route; onSearch():
   const short = href({ view: "read", edition: "short", sentence: route.view === "map" ? (mapped && corpus.near(mapped)) || undefined : route.view === "read" && route.edition === "full" ? matching ?? undefined : undefined, pane: "notes" });
   const whole = route.view === "map" && !route.area && !route.topic;
   const texts = [["short", short], ["full", text]] as const;
+  const views = useThumb<HTMLElement>("[aria-current]", route.view === "read" ? route.edition : route.view);
   return (
     <header className="topbar" data-turn="bar">
       <span className="fam-lockup">
@@ -172,7 +174,7 @@ export function TopBar({ route, onSearch, onAbout }: { route: Route; onSearch():
           <span className="fam-lockup__name topbar__name">{SITE_NAME}</span>
         </a>
       </span>
-      <nav className="essay-switch" aria-label={VIEWS.label}>
+      <nav ref={views} className="essay-switch" aria-label={VIEWS.label}>
         {whole ? (
           <span className="essay-switch__option" aria-current="page" title={VIEWS.map}>{PAGE_NAME.map}</span>
         ) : (

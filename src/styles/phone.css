@@ -170,6 +170,12 @@ html[data-phone] .essay-switch__option[aria-current="page"] {
   background: none;
 }
 
+html[data-phone] .essay-switch[data-thumb]::before {
+  border-color: transparent;
+  border-radius: 0;
+  background: none;
+}
+
 html[data-phone] .wayback {
   order: 0;
   flex: 1 1 0;
@@ -245,6 +251,17 @@ html[data-phone] .search:has(.search__field:focus) .search__list {
 
 html[data-phone] .read {
   padding-inline: var(--space-4);
+}
+
+/* The notes come up from the foot of the screen, over the page. */
+html[data-phone]:not([data-sideways]) .opened > .pane {
+  animation: notes-up 260ms cubic-bezier(0.3, 0.7, 0.1, 1);
+}
+
+@keyframes notes-up {
+  from {
+    translate: 0 100%;
+  }
 }
 
 html[data-phone] .pane {

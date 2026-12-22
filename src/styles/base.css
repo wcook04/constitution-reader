@@ -187,6 +187,45 @@ button {
   text-align: center;
 }
 
+/* ---- One page into the next, and day into night (theme.ts, `dissolve`) ---- */
+
+/* What comes can be pressed while it comes. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* The first page is gone before the second comes: two pages of words are never seen over each other. */
+html[data-going="page"]::view-transition {
+  background: var(--ground);
+}
+
+html[data-going="page"]::view-transition-old(root) {
+  animation: page-out 80ms ease-in both;
+}
+
+html[data-going="page"]::view-transition-new(root) {
+  animation: page-in 180ms 70ms var(--ease-out) both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+html[data-going="scheme"]::view-transition-old(root),
+html[data-going="scheme"]::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: linear;
+}
+
 /* No transition at all, rather than a very short one: every property of an element without a transition
    of its own would then change a frame late, and what measures the page would read the old size. */
 @media (prefers-reduced-motion: reduce) {

@@ -2,7 +2,7 @@
 // crossing the page on its way somewhere changes nothing; from there on each thing answers at once, and
 // leaving puts the page back at once. After a press nothing is pointed at until the mouse moves (still.ts).
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import type { Passage } from "../api";
 import { useCorpus, type Corpus } from "../corpus";
 import { useRoute } from "../router";
@@ -57,4 +57,29 @@ export function useLit(hand: Hand | null): ReadonlySet<number> | null {
     if (!hand) return null;
     return linkedTo(passages, hand.point === undefined ? topic(hand.topic).groups.flat() : [hand.point]);
   }, [hand, passages, topic]);
+}
+
+/** The map answers outward from what is pointed at: the farther a dot, the later it does, by a sixth of a
+    second at most. From one thing to the next, and back, every dot answers at once. */
+export function useRipple(box: RefObject<HTMLElement | null>, hand: Hand | null): void {
+  const on = useRef(false);
+  useLayoutEffect(() => {
+    const begins = !!hand && !on.current;
+    on.current = !!hand;
+    const node = box.current;
+    if (!node || !hand) return;
+    const dots = [...node.querySelectorAll<SVGGElement>("[data-dot]")];
+    const middle = (el: Element) => {
+      const { left, right, top, bottom } = el.getBoundingClientRect();
+      return [(left + right) / 2, (top + bottom) / 2];
+    };
+    const at = begins && (node.querySelector(hand.point === undefined ? `[data-topic="${hand.topic}"]` : `[data-dot="${hand.point}"]`));
+    const [x, y] = at ? middle(at) : [0, 0];
+    const waits = at ? dots.map((dot) => {
+      const [dx, dy] = middle(dot);
+      return Math.min(170, Math.hypot(dx - x, dy - y) * 0.17);
+    }) : [];
+    dots.forEach((dot, index) => (at ? dot.style.setProperty("--wait", `${Math.round(waits[index])}ms`) : dot.style.removeProperty("--wait")));
+    return () => dots.forEach((dot) => dot.style.removeProperty("--wait"));
+  }, [box, hand]);
 }

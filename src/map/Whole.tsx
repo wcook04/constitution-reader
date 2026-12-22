@@ -8,7 +8,7 @@
 // Nothing moves, and nothing is covered. Pressing goes closer: an area, a topic, a point, or the
 // passage in which the constitution says how two areas meet.
 
-import { useState, type CSSProperties } from "react";
+import { useLayoutEffect, useState, type CSSProperties } from "react";
 import type { Area } from "../api";
 import { useCorpus } from "../corpus";
 import { useTall, useTouch } from "../phone";
@@ -16,7 +16,8 @@ import { toArea, toTopic } from "../router";
 import { MAP, thousands } from "../words";
 import { Dots } from "./dots";
 import { useFit } from "./fit";
-import { useHand, useLit, type Hand, type Point } from "./hand";
+import { gather } from "./flight";
+import { useHand, useLit, useRipple, type Hand, type Point } from "./hand";
 import { useWheel } from "./wheel";
 
 /** An area's line, with the words that matter most in its colour. */
@@ -35,6 +36,8 @@ export function Whole() {
   const [room, setRoom] = useState(true);
   const lines = tall && room;
   const box = useFit({ tall, each: ".area__topics", holds: lines, over: () => setRoom(false), resized: () => setRoom(true) });
+  useRipple(box, hand);
+  useLayoutEffect(gather, []);
   useWheel((under) => {
     const area = under.closest<HTMLElement>(".area")?.dataset.area;
     return area && toArea(area);
@@ -83,7 +86,7 @@ function Panel({ area, lines, hand, lit, point }: { area: Area; lines: boolean; 
       </h2>
       <div className="area__says">
         <p data-off={instead ? "" : undefined}><Says area={area} /></p>
-        {instead && <p className="area__instead">{instead}</p>}
+        {instead && <p key={instead} className="area__instead">{instead}</p>}
       </div>
       <ul className="area__topics" onPointerLeave={() => point(null)} onBlur={() => point(null)}>
         {area.topics.map((id) => {
