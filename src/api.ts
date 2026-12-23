@@ -1,4 +1,4 @@
-// The text and its notes as the page reads them: `public/data/manifest.json`, and four files whose names
+// The text and its notes as the page reads them: `public/data/manifest.json`, and five files whose names
 // hold a hash of their contents, so each is fetched once and kept.
 
 export interface Descriptor {
@@ -21,6 +21,8 @@ export interface Topic extends Line {
   area: string;
   /** Its passages: in each group the main point, then those that belong under it. */
   groups: number[][];
+  /** Short names for the points under one of its main points, where they are a list of things of one kind. */
+  names?: Record<string, string>;
 }
 
 /** One of the eight parts of the map. */
@@ -66,12 +68,13 @@ export interface Source {
 
 export interface Manifest {
   source: Source;
-  counts: { sentences: number; passages: number; links: number; changes: number };
+  counts: { sentences: number; passages: number; links: number; changes: number; words_in_january: number };
   areas: Area[];
   topics: Record<string, Topic>;
   pairs: Pair[];
   text: Descriptor;
   passages: Descriptor;
+  links: Descriptor;
   words: Descriptor;
   search: Descriptor;
 }
@@ -168,22 +171,46 @@ export interface Edition {
   sectionOf(id: string): Section | null;
 }
 
-export type LinkKind = "comes back to" | "spells out" | "is an example of" | "gives a reason for" | "limits" | "pulls against" | "is compared with";
+/** Where a link quotes a passage, and inside that the few words that decide the link. Both are counted in
+    Unicode code points of the passage's text, whose sentences are joined by one space. */
+export type Quotation = [start: number, end: number, litStart: number, litEnd: number];
 
+/** A link between two passages, once in the file. The one that stands first in the constitution is first here. */
+export interface LinkRow {
+  between: [number, number];
+  /** The words that join their titles into a sentence, read from the one and from the other: "because", "so". */
+  words: [string, string];
+  /** The constitution's own words at one end refer to the other. Otherwise this site makes the link. */
+  stated: boolean;
+  /** Why the two are linked. It is true read from either end. */
+  why: string;
+  quotes: [Quotation, Quotation];
+}
+
+/** The same link as one of its two passages has it (graph/links.ts). */
 export interface PassageLink {
   /** The passage at the other end. */
   to: number;
-  kind: LinkKind;
-  /** The link runs from this passage to the other. */
-  out: boolean;
-  /** Anthropic makes the link itself; otherwise it is this site's reading. */
+  word: string;
   stated: boolean;
   why: string;
+  here: Quotation;
+  there: Quotation;
+}
+
+/** A line of the notes. `word` joins it to the passage's name ("because", "but"), so that the name, the word and
+    the line read as one sentence. */
+export interface NoteLine {
+  word: string;
+  text: string;
+  /** The sentences it comes from. */
+  from: string[];
 }
 
 export interface Question {
   q: string;
   a: string;
+  from: string[];
 }
 
 /** Sentences of one section of either version, with "…" where some between them are not quoted. */
@@ -196,24 +223,24 @@ export interface Quoted {
 export interface Change {
   title: string;
   text: string;
+  /** What Anthropic’s own list of changes says about this one, where that adds something. */
+  listed?: string;
   more?: string;
   then: Quoted[];
   now: Quoted[];
 }
 
-/** The notes on one passage. */
-export interface Passage {
+/** The notes on one passage, as the file holds them. */
+export interface Notes {
   id: number;
   title: string;
   section: string;
   sentences: string[];
   topic_ids: string[];
-  /** What the passage says, one to four sentences, each opening with what it is about. */
-  says: string[];
-  /** How many characters at the start of each of those sentences name what it is about. */
-  names: number[];
+  /** What its name doesn't say, at most three. */
+  lines: NoteLine[];
+  /** At most two. */
   questions: Question[];
-  links: PassageLink[];
   /** Some of its own words, shown under it on the map where its topic has only a few points. */
   quote?: string;
   /** The sentence it runs on from, where it begins inside a list ("More generally, we will:"). */
@@ -221,6 +248,11 @@ export interface Passage {
   /** Its own words stop where a list begins: the passages that hold the list, shown on the map after them. */
   then?: number[];
   january?: Change[];
+}
+
+export interface Passage extends Notes {
+  /** The strongest first. */
+  links: PassageLink[];
 }
 
 export interface Word {

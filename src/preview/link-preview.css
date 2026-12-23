@@ -58,6 +58,7 @@
 .card section p {
   margin: 0;
   font: 400 26px/1.2 var(--font-serif);
+  text-wrap: balance;
 }
 
 .card em {

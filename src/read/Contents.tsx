@@ -167,7 +167,7 @@ export function Contents({ edition, subject, spot, onSpot, onTopic, open, onOpen
     let quiet = 0;
     const input = (event: Event) => {
       if (event instanceof KeyboardEvent && !SCROLL_KEYS.has(event.key)) return;
-      if (event.target instanceof Element && event.target.closest(".contents, .pane, .lg, input, textarea, [contenteditable]")) return;
+      if (event.target instanceof Element && event.target.closest(".contents, .pane, input, textarea, [contenteditable]")) return;
       const now = performance.now();
       if (now - gesture > GESTURE) from = window.scrollY;
       gesture = now;

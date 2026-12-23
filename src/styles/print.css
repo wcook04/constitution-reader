@@ -34,7 +34,8 @@
   .contents,
   .read__where,
   .rail,
-  .signs,
+  .beside,
+  .cite-these,
   .s::before,
   .pane__top,
   .pane__bar,
@@ -61,6 +62,10 @@
 
   .essay {
     padding-left: 3rem;
+  }
+
+  :root:root ::highlight(words) {
+    background-color: transparent;
   }
 
   :root:root .blk__n {

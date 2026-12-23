@@ -212,7 +212,8 @@ function createConstitutionSearch(rows) {
   function standIns(word, _, all) {
     const like = vocabulary.filter(each => each !== word && akin(each, word));
     if (frequency.has(word)) return [[word, 1], ...(all.length < 3 && frequency.get(word) < 7 ? like.map(each => [each, 0.85]) : [])];
-    const begun = word.length > 2 ? vocabulary.filter(each => each.startsWith(word)) : [];
+    // Three letters begin too many other words: "war" is no search for warmth.
+    const begun = word.length > 3 ? vocabulary.filter(each => each.startsWith(word)) : [];
     return (begun.length ? begun : like).map(each => [each, 1]);
   }
 

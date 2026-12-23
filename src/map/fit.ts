@@ -9,6 +9,8 @@ const SIZES = [1.24, 1.18, 1.12, 1.06, 1];
     they usually have. */
 const TALL = [1.4, 1.32, ...SIZES];
 const SPACES = [4, 3.4, 2.9, 2.5, 2.1, 1.8, 1.5, 1.25, 1];
+/** And where the smallest type is still too large, there is less space between things. */
+const CLOSER = [0.8, 0.6];
 
 interface Fit {
   /** The window is a tall one (phone.ts). */
@@ -23,8 +25,8 @@ interface Fit {
   resized?(): void;
 }
 
-/** Writes the size on the box as `--fit`, and in a tall window the space as `--space`. What is measured
-    needs a height of its own (a flex or grid share). */
+/** Writes the size on the box as `--fit`, and the space, where it is not the usual one, as `--space`.
+    What is measured needs a height of its own (a flex or grid share). */
 export function useFit({ tall = false, each, holds, over, resized }: Fit = {}): RefObject<HTMLDivElement | null> {
   const box = useRef<HTMLDivElement>(null);
   const told = useRef({ over, resized });
@@ -36,11 +38,13 @@ export function useFit({ tall = false, each, holds, over, resized }: Fit = {}): 
       const boxes = each ? [...node.querySelectorAll(each)] : [node];
       const largest = (name: string, sizes: readonly number[]) => sizes.some((size) => {
         node.style.setProperty(name, String(size));
-        return boxes.every((part) => part.scrollHeight <= part.clientHeight);
+        // A box as tall as what it holds can come out a pixel short of it.
+        return boxes.every((part) => part.scrollHeight <= part.clientHeight + 1);
       });
       node.style.removeProperty("--space");
-      if (!largest("--fit", tall ? TALL : SIZES)) told.current.over?.();
-      else if (tall) largest("--space", SPACES);
+      const fits = largest("--fit", tall ? TALL : SIZES);
+      if (fits && tall) largest("--space", SPACES);
+      if (!fits && !largest("--space", CLOSER)) told.current.over?.();
     };
     fit();
     let first = true;

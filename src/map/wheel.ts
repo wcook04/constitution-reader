@@ -3,7 +3,7 @@
 // until it pauses, so a long stroke never runs through two levels, nor on into the words of the next.
 //
 // It is only taken where nothing would scroll with it: never on a page longer than the window (a narrow
-// one), never over notes that have further to go, and never as part of a pinch.
+// one), never over words or a drawing that can scroll, even at their end, and never as part of a pinch.
 
 import { useEffect, useRef } from "react";
 import { navigate, parse } from "../router";
@@ -33,12 +33,11 @@ export function turned(was: Turn, at: number, dy: number, scrolls: boolean): { t
   return Math.abs(sum) < STEP ? { turn: { at, sum, does } } : { turn: { at, sum: 0, does: "spent" }, go: sum > 0 ? "closer" : "back" };
 }
 
-/** Whether something between the pointer and the page can still scroll that way. */
-function scrolls(target: Element, dy: number): boolean {
-  for (let box: Element | null = target; box && box !== document.body; box = box.parentElement) {
-    if (box.scrollHeight <= box.clientHeight + 1 || !/auto|scroll/.test(getComputedStyle(box).overflowY)) continue;
-    if (dy > 0 ? box.scrollTop + box.clientHeight < box.scrollHeight - 1 : box.scrollTop > 0) return true;
-  }
+/** Whether something between the pointer and the page can scroll, whichever way it has left to go: a reader
+    who scrolls back up through the words and reaches their beginning has not asked to leave the page. */
+function scrolls(target: Element): boolean {
+  for (let box: Element | null = target; box && box !== document.body; box = box.parentElement)
+    if (box.scrollHeight > box.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(box).overflowY)) return true;
   return false;
 }
 
@@ -52,7 +51,7 @@ export function useWheel(closer: (under: Element) => string | undefined, up?: ()
       const page = document.scrollingElement!;
       if (page.scrollHeight > page.clientHeight + 1 || document.querySelector("dialog[open], .tour, .topbar-menu")) return;
       const dy = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
-      const { turn, go } = turned(last, event.timeStamp, dy, scrolls(event.target, dy));
+      const { turn, go } = turned(last, event.timeStamp, dy, scrolls(event.target));
       last = turn;
       if (turn.does === "spent" && event.cancelable) event.preventDefault();
       if (go === "back") return latest.current.up?.();

@@ -30,3 +30,9 @@ export const sentencePlace = (corpus: Corpus, id: string): string =>
 export function pageMark(from: number, to = from): string {
   return to === from ? `p. ${from}` : `pp. ${from}–${to}`;
 }
+
+/** The pages that a passage of the full text is on, by the first of its sentences. */
+export function pagesMark(corpus: Corpus, id: string): string {
+  const { page, to } = corpus.editions.full.marks.get(id)!;
+  return pageMark(page, to);
+}

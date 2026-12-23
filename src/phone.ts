@@ -16,6 +16,8 @@ const NARROW = "(max-width: 56em)";
 /** A window with more height than the map needs at its width, such as half of a large monitor. The map
     says more there. */
 const TALL = "(min-width: 70.01em) and (min-height: 58em) and (max-aspect-ratio: 4/3)";
+/** The same, or a window in which the map scrolls: either way there is height to spare. */
+const ROOMY = `(max-width: 70em), ${TALL}`;
 
 const matches = (query: string) => typeof window !== "undefined" && !!window.matchMedia && window.matchMedia(query).matches;
 
@@ -24,6 +26,7 @@ export const touch = (): boolean => matches(TOUCH);
 export const sideways = (): boolean => matches(SIDEWAYS);
 const narrow = (): boolean => matches(NARROW);
 const tall = (): boolean => matches(TALL);
+const roomy = (): boolean => matches(ROOMY);
 
 const watch = (query: string) => (change: () => void) => {
   const media = window.matchMedia(query);
@@ -34,11 +37,15 @@ const onPhone = watch(PHONE);
 const onTouch = watch(TOUCH);
 const onNarrow = watch(NARROW);
 const onTall = watch(TALL);
+const onRoomy = watch(ROOMY);
+const onSideways = watch(SIDEWAYS);
 
 export const usePhone = (): boolean => useSyncExternalStore(onPhone, phone, () => false);
 export const useTouch = (): boolean => useSyncExternalStore(onTouch, touch, () => false);
 export const useNarrow = (): boolean => useSyncExternalStore(onNarrow, narrow, () => false);
 export const useTall = (): boolean => useSyncExternalStore(onTall, tall, () => false);
+export const useRoomy = (): boolean => useSyncExternalStore(onRoomy, roomy, () => false);
+export const useSideways = (): boolean => useSyncExternalStore(onSideways, sideways, () => false);
 
 /** A tap that closed a menu does nothing else: the click it ends in reaches nothing underneath. */
 export function swallowTap(): void {

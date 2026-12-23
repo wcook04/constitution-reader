@@ -8,19 +8,20 @@
 
 ## What you can open
 
-- [The map](https://wcook04.github.io/constitution-reader/) sorts the constitution into 8 areas, 21 topics and 256 points. When you point at one of them, the points linked to it stay bright and the rest fade.
+- [The map](https://wcook04.github.io/constitution-reader/) sorts the constitution into 8 areas, 21 topics and 256 points. When you point at a topic or a point, the points linked to it stay bright and the rest fade.
 - [The short version](https://wcook04.github.io/constitution-reader/#/read/short) is 3,183 words long. Every line in it is a sentence of Anthropic’s, with an ellipsis where words are dropped.
-- [The full text](https://wcook04.github.io/constitution-reader/#/read/full) is the whole constitution. Select a sentence to see its passage summed up, questions it answers, the passages linked to it, and what the January version said.
-- [What changed](https://wcook04.github.io/constitution-reader/#/changes) describes 44 changes since the version of January 2026, with the words of both versions.
+- [The full text](https://wcook04.github.io/constitution-reader/#/read/full) is the whole constitution. Select a passage to see the passages linked to it and, where there are any, notes on it, questions it answers and what the January version said. You can copy the words with their page and a link.
+- [The graph](https://wcook04.github.io/constitution-reader/#/topic/safe-dissent/s437?v=graph) of a passage draws the passages linked to it. Press one of them to read why it is linked, with the words in both passages that show it.
+- [What changed](https://wcook04.github.io/constitution-reader/#/changes) describes 46 changes since the version of January 2026, with the words of both versions.
 - [The glossary](https://wcook04.github.io/constitution-reader/#/glossary) explains 71 words that the constitution uses.
 
-The search on every page takes words, or a question such as “can Claude lie to me?”. Every point and sentence has an address you can send to someone, for example the passage on [whistleblowing](https://wcook04.github.io/constitution-reader/#/topic/safe-dissent/s437).
+The search on every page takes words, or a question such as “can Claude lie to me?”. Every point and sentence has an address you can send to someone, for example [the sentence that tells Claude to basically rule out unauthorized whistleblowing, at least for now](https://wcook04.github.io/constitution-reader/#/read/full/s439).
 
 ## Whose words are whose
 
 Anthropic wrote the constitution and released it under a Creative Commons CC0 1.0 license, so anyone can use it. Its text is printed here unchanged. If you quote it, please quote from [Anthropic’s own copy](https://www.anthropic.com/constitution).
 
-This site isn’t Anthropic’s, and nobody at Anthropic has reviewed it. AI models from OpenAI and Anthropic wrote the notes, the links between passages and the list of changes. Claude, the AI that the constitution is about, wrote the map’s lines, picked the lines of the short version and edited the notes. No outside expert has reviewed any of it, and a line or a note can be wrong. If you find a mistake, please [report it](https://github.com/wcook04/constitution-reader/issues).
+This site isn’t Anthropic’s, and nobody at Anthropic has reviewed it. AI models from OpenAI and Anthropic drafted the notes, the links between passages and the list of changes. Claude, the AI that the constitution is about, then rewrote the notes and the links, and compared each with the sentences it comes from. It also wrote the map’s lines and picked the lines of the short version. No outside expert has reviewed any of it, and a line or a note can be wrong. If you find a mistake, please [report it](https://github.com/wcook04/constitution-reader/issues). Anthropic takes feedback on the constitution itself through [its own form](https://claude.com/form/claudes-constitution-feedback).
 
 [Will Cook](https://wcook04.github.io/) made the site. Its interface is built on the code of his [Frontier Essay Reader](https://github.com/wcook04/frontier-essay-reader), a site that explains two essays on AI sentence by sentence.
 
@@ -46,7 +47,7 @@ curl https://wcook04.github.io/constitution-reader/llms.txt
 curl https://wcook04.github.io/constitution-reader/map.md
 ```
 
-`llms.txt` lists the files and explains the addresses and the data. `map.md` has all 256 points, each with its page in Anthropic’s PDF and its links to other points. The same data is in JSON files, which are listed in [`manifest.json`](https://wcook04.github.io/constitution-reader/data/manifest.json).
+`llms.txt` lists the files and explains the addresses and the data. `map.md` has all 256 points, each with its page in Anthropic’s PDF, its notes and its links to other points. The same data is in JSON files, which are listed in [`manifest.json`](https://wcook04.github.io/constitution-reader/data/manifest.json).
 
 ## What is in this repository
 

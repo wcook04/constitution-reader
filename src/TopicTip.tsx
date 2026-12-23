@@ -8,7 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { barFoot } from "./bar";
 import { useCorpus } from "./corpus";
 import { resting } from "./map/still";
-import { pageMark } from "./read/where";
+import { pageMark, pagesMark } from "./read/where";
 import { PANE } from "./words";
 
 const EDGE = 8;
@@ -103,7 +103,7 @@ export function TopicTip() {
   const id = passage?.topic_ids[0] ?? topicTip ?? tone ?? "";
   const topic = corpus.manifest.topics[id];
   if (!topic) return null;
-  const page = passage && pageMark(corpus.editions.full.pageOf(passage.sentences[0]));
+  const page = passage && pagesMark(corpus, passage.sentences[0]);
   // A dot stands in the row of its own topic.
   const name = page && at.closest(".dots") ? <p className="term-tip__label">{page}</p> : (
     <p className="term-tip__label topic" data-tone={id}>

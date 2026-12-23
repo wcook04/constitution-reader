@@ -501,8 +501,11 @@ html:is([data-view="map"], [data-view="changes"]) body {
   inset: 0;
 }
 
+/* A row of three has shorter lines than a row of four, and leaves the panel what it doesn't need. */
 .other .join {
-  height: 4.2em;
+  flex: 1;
+  min-height: 3.1em;
+  padding-block: 0.3em;
 }
 
 .other .join span {
@@ -533,7 +536,7 @@ html:is([data-view="map"], [data-view="changes"]) body {
   text-wrap: balance;
 }
 
-/* The page a line's own words are on. */
+/* The pages a line's own words are on. */
 .map .folio {
   margin-left: 0.25em;
   color: color-mix(in oklab, var(--ink) 66%, var(--panel));
@@ -559,7 +562,12 @@ html:is([data-view="map"], [data-view="changes"]) body {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 0 var(--pad);
+  padding: 0 calc(0.5 * var(--pad)) 0 var(--pad);
+}
+
+/* No other column's space comes after the last one. */
+.column:last-child {
+  padding-right: calc(0.7 * var(--pad));
 }
 
 .topic__name {
@@ -615,6 +623,7 @@ html:is([data-view="map"], [data-view="changes"]) body {
 
 /* A point under a main one, where it is in words: a small dot in front of it. */
 .mains ul .mains__row::before,
+.mains__names i::before,
 .point:not([data-main])::before {
   content: "";
   position: absolute;
@@ -625,6 +634,50 @@ html:is([data-view="map"], [data-view="changes"]) body {
   margin: calc(-0.125 * var(--u));
   border-radius: 50%;
   background: color-mix(in oklab, var(--tone) 62%, var(--panel));
+}
+
+/* Points with short names run on, each after its dot, under the main point's words. */
+.mains .mains__names {
+  display: block;
+  padding-left: calc(var(--tail) + 0.6em);
+  font-size: max(var(--fs-sm), 0.86em * var(--fit));
+  line-height: 1.38;
+}
+
+.mains__names li {
+  display: inline;
+  margin-right: 0.55em;
+  transition: opacity var(--t-hover) var(--ease-out);
+}
+
+.mains__names li[data-dim] {
+  opacity: 0.34;
+}
+
+.map .mains__names a {
+  color: color-mix(in oklab, var(--ink) 80%, var(--panel));
+  text-decoration: none;
+}
+
+.map .mains__names a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.mains__names span {
+  white-space: nowrap;
+}
+
+.mains__names i {
+  position: relative;
+  display: inline-block;
+  width: 0.62em;
+  height: 0.5em;
+}
+
+.mains__names i::before {
+  top: 50%;
+  left: 0.2em;
 }
 
 /* ---- A topic: its points, and beside them Anthropic's words for the chosen one ---- */
@@ -905,41 +958,13 @@ html:is([data-view="map"], [data-view="changes"]) body {
     --fs-main: calc(1.34 * var(--u));
     --fs-row: calc(1.16 * var(--u));
     --fs-side: calc(1.12 * var(--u));
+    --fs-links: max(15px, 1.02 * var(--u));
     --fs-label: max(15px, 1.02 * var(--u));
   }
 
-  /* The drawing is one composition at every size: the titles on the cards, and under them the reason
-     for the link that is pointed at. */
   .map .pane--map .dock {
-    --fs-card: max(14.5px, 0.96 * var(--u));
-  }
-
-  .map .pane--map .lg__world {
-    column-gap: calc(2.4 * var(--u));
-    padding-block: calc(0.9 * var(--u));
-  }
-
-  .map .pane--map .lg__col {
-    gap: calc(1 * var(--u));
-  }
-
-  .map .pane--map .lg__group {
-    gap: calc(0.45 * var(--u));
-  }
-
-  .map .pane--map .lg__why {
-    display: none;
-  }
-
-  .map .pane--map .dock__why {
-    display: block;
-  }
-}
-
-/* Nothing can be pointed at with a finger. */
-@media (hover: none) {
-  .pane .dock__hint {
-    display: none;
+    --fs-most: calc(1.14 * var(--u));
+    --fs-least: max(13.5px, 0.907 * var(--u));
   }
 }
 
@@ -960,7 +985,8 @@ html:is([data-view="map"], [data-view="changes"]) body {
   padding: 0;
   border: 0;
   color: var(--ink);
-  font-size: var(--fs-main);
+  /* `--size` is written by PointPane.tsx. */
+  font-size: max(16px, var(--size, 1) * var(--fs-main));
   line-height: 1.46;
 }
 
@@ -988,6 +1014,13 @@ html:is([data-view="map"], [data-view="changes"]) body {
 
 .map .words figcaption a {
   color: var(--comparison);
+}
+
+/* A link inside a sentence is underlined, as it is beside the text. */
+.map .compare__says a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-decoration-thickness: 1px;
 }
 
 /* ---- Under a pointer ---- */
@@ -1029,7 +1062,7 @@ html:is([data-view="map"], [data-view="changes"]) body {
     background: color-mix(in oklab, var(--tone) 12%, transparent);
   }
 
-  :where(html:not([data-still])) .map .folio:hover {
+  :where(html:not([data-still])) .map :is(a.folio, .folio a):hover {
     color: var(--ink);
     text-decoration: underline;
   }
@@ -1041,7 +1074,8 @@ html:is([data-view="map"], [data-view="changes"]) body {
 }
 
 /* A ring and its line in the sheet answer together. */
-:is(.ring, .linked dd)[data-at]::before,
+.ring[data-at]::before,
+.linked > [data-at]::before,
 .ring:focus-visible::before,
 .point[data-at]:not([data-main])::before {
   outline-color: var(--ink);
@@ -1545,4 +1579,18 @@ html[data-touch] .map .mains {
 html[data-touch] .map .mains ul {
   gap: 0.7em;
   margin-top: 0.7em;
+}
+
+/* Each short name is a line of its own there, for the finger. */
+html[data-touch] .map .mains .mains__names {
+  display: grid;
+  line-height: 1.28;
+}
+
+html[data-touch] .mains__names li {
+  display: block;
+}
+
+html[data-touch] .mains__names span {
+  white-space: normal;
 }

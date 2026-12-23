@@ -1,7 +1,7 @@
 // Every word the interface prints that is not Anthropic's and not in the data (the map's lines, the notes
 // and the glossary are in public/data). One place, so a control has one name everywhere.
 
-import type { EditionId, LinkKind } from "./api";
+import type { EditionId } from "./api";
 import type { PaneView } from "./router";
 
 export const SITE_NAME = "Constitution Reader";
@@ -42,17 +42,17 @@ export const LOST = {
 export const MAP = {
   title: "Claude’s constitution",
   /** Beside the title. `words` is rounded: "16,000". */
-  lede: (words: string, points: number) => `In December 2026 Anthropic published ${words} words on how it wants its AI, Claude, to think and act. This independent map sums them up in ${points} points.`,
+  lede: (words: string, points: number) => `In December 2026 Anthropic published about ${words} words on how it wants its AI, Claude, to think and act. Will Cook’s independent map sums them up in ${points} points.`,
   /** The second line there, with a pointer and with a finger, and what stands in its place while a dot, or a topic, is pointed at. */
   dots: "Each dot is a point, and the larger dots are the main ones.",
-  closer: "Press a\u00a0part, or scroll over it, to go closer, down to Anthropic’s own words.",
-  closerTouch: "Tap a\u00a0part to go closer, down to Anthropic’s own words.",
+  closer: "Press a\u00a0dot to read Anthropic’s own words on it, or an area to open it.",
+  closerTouch: "Tap an area to open it. Each point in it opens Anthropic’s own words.",
   linked: "The dots that stand out are the points linked to this one.",
   alone: "No other point is linked to this one.",
   linkedTopic: (topic: string) => `The dots that stand out are the points on ${topic}, and the points linked to them.`,
   /** On an area's page, beside the way back: with dots to read there, and where every point is in words. */
-  inArea: "Point at a small dot to read it. Press any point to see Anthropic’s words.",
-  inWords: "Press any point to see Anthropic’s words.",
+  inArea: "This page is a summary. Hover over a small dot to read that point. Press any point to see Anthropic’s words.",
+  inWords: "This page is a summary. Press any point to see Anthropic’s words.",
   /** On a topic's page, there. */
   inTopic: "The dots with a ring are the points linked to the one shown.",
   path: "Back to a level above",
@@ -70,12 +70,13 @@ export const MAP = {
 export const CHANGES = {
   title: "What changed since January",
   says: "Changes from the January version, area by area",
-  lede: (changes: number) => `These are ${changes} changes since the version of January 2026.`,
-  closer: "Press one to read both versions’ words.",
-  closerTouch: "Tap one to read both versions’ words.",
-  /** Anthropic's own caution, from its list of changes. */
-  caution: "Where Anthropic removed text, it says this “doesn’t necessarily reflect a change in our views or in how we want Claude to behave.”",
+  /** Both counts of words are rounded: "28,000" and "16,000". */
+  lede: (before: string, after: string) => `Anthropic cut the text from about ${before} words to ${after}. It says that removing text “doesn’t necessarily reflect a change in our views or in how we want Claude to behave.”`,
+  closer: (changes: number) => `Press any of these ${changes} changes to read what each version says.`,
+  closerTouch: (changes: number) => `Tap any of these ${changes} changes to read what each version says.`,
   list: "Anthropic’s list of changes",
+  /** The words that name that list wherever the notes quote it, which open it. */
+  named: "list of changes",
   /** Under both versions' words, in the notes on a passage that changed. */
   every: (changes: number) => `See all ${changes} changes since January`,
 };
@@ -118,11 +119,11 @@ export const READING = {
   } as Record<EditionId, string>,
   close: "Close the notes",
   open: "Show the notes",
-  notesFor: (place: string, tab: string) => `Notes for ${place}, ${tab}`,
+  notesFor: (place: string, tab: string) => (tab === TAB.notes ? `Notes for ${place}` : `Notes for ${place}, ${tab}`),
 };
 
 /** The pane's tabs. */
-export const TAB: Record<PaneView, string> = { notes: "Context", graph: "Graph", january: "January version" };
+export const TAB: Record<PaneView, string> = { notes: "Notes", graph: "Graph", january: "January version" };
 
 export const PANE = {
   /** Before anything is lit. */
@@ -136,32 +137,22 @@ export const PANE = {
   after: "The December version has nothing on this.",
 };
 
-/**
- * How one passage bears on another. `above` is printed over the passages the one in hand bears on,
- * and `below` over the passages that bear on it. "This" is always the one in hand.
- */
-export const RELATION: Record<LinkKind, { above: string; below: string }> = {
-  "comes back to": { above: "On the same subject", below: "On the same subject" },
-  "spells out": { above: "This gives details of", below: "More detail on this" },
-  "is an example of": { above: "This is an example of", below: "Examples of this" },
-  "gives a reason for": { above: "This is a reason for", below: "Reasons for this" },
-  limits: { above: "This limits", below: "This is limited by" },
-  "pulls against": { above: "In tension with this", below: "In tension with this" },
-  "is compared with": { above: "Compared with this", below: "Compared with this" },
+/** After the place of some words: what can be done with them there. */
+export const CITE = {
+  copy: "Copy",
+  copied: "Copied",
+  copyTip: "Copy these words, with their page and a link to them",
+  pdf: "PDF",
+  pdfTip: (page: number) => `PDF: open Anthropic’s own at page ${page}`,
 };
 
+/** The drawing of the passages linked to one passage. The words that join two of them are in the data. */
 export const GRAPH = {
   label: "Linked passages",
-  /** Under the drawing, beside a sample of each kind of line. */
+  /** Under the reason for a link: whose it is. */
   stated: "Linked in the constitution",
   ours: "Linked by this site",
-  /** Under the drawing, where the reason for a link stands while its passage is pointed at. */
-  hint: "Point at a passage to see why it is linked.",
-  /** Under the drawing, for a linked passage: "Read it in the full text: Safe dissent, page 31". */
-  read: (place: string) => `Read it in the full text: ${place}`,
-  more: (n: number) => (n === 1 ? "Show one more passage" : `Show ${n} more passages`),
-  less: "Show fewer",
-  back: "Back to this passage’s links",
+  go: "Go to this passage",
 };
 
 export const SEARCH = {
@@ -180,7 +171,7 @@ export const ABOUT_PHONE = {
   title: "On a phone",
   does: [
     "On the map, tap an area, then a topic, then a point to read Anthropic’s words.",
-    "In the text, tap a sentence to open its notes.",
+    "In the text, tap a passage to open its notes, and again to select one sentence of it.",
     "Tap a word with a dotted underline to read what it means.",
     "Tap “Contents” at the top of the text to go to another section.",
     "Pull the page down to bring back the menu.",
@@ -210,7 +201,7 @@ export const ABOUT = {
 
 /** The picture shown with a link to the site (preview/link-preview.tsx). */
 export const PREVIEW = {
-  lede: (words: string) => `A map of the ${words} words Anthropic published on how it wants its AI, Claude, to think and act.`,
+  lede: (words: string) => `A map of the roughly ${words} words Anthropic published on how it wants its AI, Claude, to think and act.`,
 };
 
 /** The tour: a title and a caption of a few words for each step. */
@@ -218,7 +209,7 @@ export const TOUR = {
   area: { title: "Press any area", body: "Or scroll down over it." },
   topic: { title: "Press a topic", body: "Scroll up to go back." },
   point: { title: "Press a point", body: "Anthropic’s words appear beside it." },
-  links: { title: "Open the graph", body: "It shows each linked point." },
+  links: { title: "Open the graph", body: "See why passages are linked." },
   text: { title: "Read the full text", body: "The switch keeps your place." },
   sentence: { title: "Press any sentence", body: "Its notes open.", line: "opens its notes" },
   /** The same steps for a finger. */
@@ -226,7 +217,7 @@ export const TOUR = {
     area: { title: "Tap any area", body: "It opens into its topics." },
     topic: { title: "Tap a topic", body: "It opens into its points." },
     point: { title: "Tap a point", body: "Anthropic’s words appear." },
-    links: { title: "Open the graph", body: "It shows each linked point." },
+    links: { title: "Open the graph", body: "See why passages are linked." },
     text: { title: "Read the full text", body: "The switch keeps your place." },
     sentence: { title: "Tap any sentence", body: "Its notes open." },
   },

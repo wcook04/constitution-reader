@@ -3,9 +3,10 @@
 // its points in words. Where a topic has more points than there is room for, only its main points are in
 // words, each behind the row of dots it had on the whole map: the larger dot is the point itself, and the
 // small ones are the points under it. Pointed at, a small dot has a card with its words (TopicTip.tsx).
+// Points that have short names, the seven hard constraints, have those after their dots, where they fit.
 // A tall window has all of them in words, as long as they fit.
 
-import { useState, type CSSProperties } from "react";
+import { useState, type CSSProperties, type FocusEvent, type PointerEvent } from "react";
 import type { Area } from "../api";
 import { useCorpus } from "../corpus";
 import { TO_MAP, toTopic } from "../router";
@@ -14,7 +15,7 @@ import { useEscape } from "../rows/place";
 import { MAP } from "../words";
 import { Dots, tail } from "./dots";
 import { useFit } from "./fit";
-import { Others, PageLink, Path, useUp } from "./Frame";
+import { Others, PageLinks, Path, useUp } from "./Frame";
 import { areasOf, useHand, useLit, useRipple, type Hand, type Point } from "./hand";
 import { useWheel } from "./wheel";
 import { Says } from "./Whole";
@@ -38,7 +39,17 @@ export function AreaLevel({ area }: { area: Area }) {
   const counts = area.topics.map((id) => corpus.topic(id).groups.flat().length);
   const [most, setMost] = useState(Infinity);
   const inWords = tall ? Math.max(FEW, ...counts.filter((count) => count <= most)) : FEW;
-  const box = useFit({ tall, holds: inWords, over: () => inWords > FEW && setMost(inWords - 1), resized: () => setMost(Infinity) });
+  // Then the short names go back to theirs.
+  const [short, setShort] = useState(true);
+  const box = useFit({
+    tall,
+    holds: `${inWords} ${short}`,
+    over: () => (inWords > FEW ? setMost(inWords - 1) : setShort(false)),
+    resized: () => {
+      setMost(Infinity);
+      setShort(true);
+    },
+  });
   useRipple(box, hand);
   // A finger can't point at a dot without pressing it.
   const touch = useTouch();
@@ -49,10 +60,10 @@ export function AreaLevel({ area }: { area: Area }) {
       <section className="opened" data-area={area.id} data-turn={`area-${area.id}`}>
         <header className="opened__head">
           <h1 data-area={area.id} data-turn={`name-${area.id}`}>{area.name}</h1>
-          <p className="opened__says"><Says area={area} /> <PageLink sentence={area.from[0]} /></p>
+          <p className="opened__says"><Says area={area} /> <PageLinks from={area.from} /></p>
         </header>
         <div ref={box} className="opened__topics" onPointerLeave={() => point(null)} onBlur={() => point(null)}>
-          {area.topics.map((id) => <TopicColumn key={id} id={id} inWords={inWords} hand={hand?.topic === id ? hand : null} lit={lit} point={point} />)}
+          {area.topics.map((id) => <TopicColumn key={id} id={id} inWords={inWords} short={short} hand={hand?.topic === id ? hand : null} lit={lit} point={point} />)}
         </div>
       </section>
       <Others open={area} row="bottom" linked={linked} says />
@@ -60,31 +71,40 @@ export function AreaLevel({ area }: { area: Area }) {
   );
 }
 
-function TopicColumn({ id, inWords, hand, lit, point }: { id: string; inWords: number; hand: Hand | null; lit: ReadonlySet<number> | null; point: Point }) {
+function TopicColumn({ id, inWords, short, hand, lit, point }: { id: string; inWords: number; short: boolean; hand: Hand | null; lit: ReadonlySet<number> | null; point: Point }) {
   const corpus = useCorpus();
-  const { label, says, from, groups } = corpus.topic(id);
+  const { label, says, from, groups, names } = corpus.topic(id);
   const every = groups.flat().length <= inWords;
+  const named = (group: readonly number[]) => !every && short && group.length > 1 && !!names?.[group[1]];
   const dim = (ids: readonly number[]) => (lit && !ids.some((each) => lit.has(each)) ? "" : undefined);
+  const link = (each: number) => ({
+    href: toTopic(id, `s${each}`),
+    onPointerEnter: (event: PointerEvent) => event.pointerType === "mouse" && point({ topic: id, point: each }),
+    onFocus: (event: FocusEvent) => event.target.matches(":focus-visible") && point({ topic: id, point: each }, true),
+  });
   const words = (each: number, under = false) => (
-    <a className="mains__point" data-under={under ? "" : undefined} href={toTopic(id, `s${each}`)}
-      onPointerEnter={(event) => event.pointerType === "mouse" && point({ topic: id, point: each })}
-      onFocus={(event) => event.target.matches(":focus-visible") && point({ topic: id, point: each }, true)}>
-      {corpus.passages[each].title}
-    </a>
+    <a className="mains__point" data-under={under ? "" : undefined} {...link(each)}>{corpus.passages[each].title}</a>
   );
+  // Its dot stays with its first word at the end of a line.
+  const name = (each: number) => {
+    const [first, ...rest] = names![each].split(" ");
+    return <a {...link(each)}><span><i data-bead={each} />{first}</span> {rest.join(" ")}</a>;
+  };
   return (
-    <section className="column" style={{ "--tail": `calc(${every ? tail([[0]]) : tail(groups)} * var(--u))` } as CSSProperties}>
+    <section className="column" style={{ "--tail": `calc(${tail(groups.map((group) => (every || named(group) ? group.slice(0, 1) : group)))} * var(--u))` } as CSSProperties}>
       <h2 className="topic__name" data-topic={id} data-turn={`topic-${id}`}><a href={toTopic(id)}>{label}</a></h2>
-      <p className="topic__says">{says} <PageLink sentence={from[0]} /></p>
+      <p className="topic__says">{says} <PageLinks from={from} /></p>
       <ol className="mains">
         {groups.map((group) => {
           const [main, ...under] = group;
+          const alone = every || named(group);
           return (
             <li key={main}>
-              <div className="mains__row" data-dim={dim(every ? [main] : group)}>
-                <Dots cards topic={id} groups={[every ? [main] : group]} at={every ? undefined : hand?.point} lit={every ? null : lit} onPoint={(nearest, now) => point({ topic: id, point: nearest }, now)} />
+              <div className="mains__row" data-dim={dim(alone ? [main] : group)}>
+                <Dots cards topic={id} groups={[alone ? [main] : group]} at={alone ? undefined : hand?.point} lit={alone ? null : lit} onPoint={(nearest, now) => point({ topic: id, point: nearest }, now)} />
                 {words(main)}
               </div>
+              {named(group) && <ul className="mains__names">{under.map((each) => <li key={each} data-dim={dim([each])}>{name(each)} </li>)}</ul>}
               {every && under.length > 0 && <ul>{under.map((each) => <li key={each} className="mains__row" data-bead={each} data-dim={dim([each])}>{words(each, true)}</li>)}</ul>}
             </li>
           );

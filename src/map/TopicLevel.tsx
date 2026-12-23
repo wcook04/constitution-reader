@@ -19,14 +19,14 @@ import type { Area, PassageLink } from "../api";
 import { useCorpus } from "../corpus";
 import { acts, focusByKeys, moveFocus } from "../keys";
 import { useNarrow, usePhone, useTall } from "../phone";
-import { pageMark } from "../read/where";
+import { pagesMark } from "../read/where";
 import { navigate, PANES, toArea, toTopic, type PaneView } from "../router";
 import { useEscape } from "../rows/place";
 import { useThumb } from "../thumb";
 import { useLayer } from "../way/layers";
-import { MAP, RELATION } from "../words";
+import { MAP } from "../words";
 import { Dots, tail } from "./dots";
-import { Others, PageLink, Path, useUp } from "./Frame";
+import { Others, PageLinks, Path, useUp } from "./Frame";
 import { useHand } from "./hand";
 import type { MapRoute } from "./MapPage";
 import { PointPane } from "./PointPane";
@@ -61,8 +61,8 @@ export function TopicLevel({ area, id, route }: { area: Area; id: string; route:
   const small = usePhone();
   const up = useUp(toArea(area.id));
   const close = narrow && passage ? () => navigate({ view: "map", topic: id, pane: "notes" }) : undefined;
-  // From a linked passage opened in the drawing Escape comes back to the point in hand first.
-  useEscape(() => (route.claim ? navigate({ ...route, claim: undefined }) : (close ?? up)()));
+  // In the drawing Escape first folds the link that was opened there.
+  useEscape(() => (route.claim ? navigate({ ...route, claim: undefined }, { replace: true }) : (close ?? up)()));
   useLayer(small && !!close, () => close?.());
   useWheel(() => undefined, up);
   const keys = useRef<(event: KeyboardEvent) => void>(() => undefined);
@@ -99,8 +99,8 @@ export function TopicLevel({ area, id, route }: { area: Area; id: string; route:
   const list = useThumb<HTMLOListElement>(".point[aria-current]", `${chosen}`);
 
   const links = passage?.links ?? NONE;
-  /** Each linked point, and how it bears on the chosen one. */
-  const ringed = useMemo(() => new Map(links.map(({ to, kind, out }) => [to, RELATION[kind][out ? "above" : "below"]])), [links]);
+  /** Each linked point, and the word that joins it to the chosen one: "because", "but". */
+  const ringed = useMemo(() => new Map(links.map(({ to, word }) => [to, word])), [links]);
   /** The points linked to the chosen one that stand in a topic, or in any of an area's topics. */
   const rings = (topics: readonly string[]) => {
     const there = links.filter(({ to }) => topics.includes(corpus.passages[to].topic_ids[0]));
@@ -131,7 +131,7 @@ export function TopicLevel({ area, id, route }: { area: Area; id: string; route:
     <a className="point" data-main={main ? "" : undefined} data-bead={main ? undefined : each} data-choice="" data-ringed={ringed.has(each) ? "" : undefined}
       data-at={lit === each ? "" : undefined} aria-current={each === chosen ? "true" : undefined} href={toTopic(id, `s${each}`)}>
       <span>{corpus.passages[each].title}</span>
-      <span className="folio">{pageMark(corpus.editions.full.pageOf(`s${each}`))}</span>
+      <span className="folio">{pagesMark(corpus, `s${each}`)}</span>
       {corpus.passages[each].quote && <q>{held(corpus.passages[each].quote)}</q>}
     </a>
   );
@@ -143,7 +143,7 @@ export function TopicLevel({ area, id, route }: { area: Area; id: string; route:
         <div className="points" data-roomy={roomy ? "" : undefined} style={{ "--tail": `calc(${tail(every ? [[0]] : groups, true)} * var(--u))`, "--lines": lines, "--shown": lines - points + shown, "--groups": groups.length, "--longest": longest } as CSSProperties}>
           <header className="opened__head">
             <h1 data-topic={id} data-turn={`topic-${id}`}>{label}</h1>
-            <p className="opened__says">{says} <PageLink sentence={from[0]} /></p>
+            <p className="opened__says">{says} <PageLinks from={from} /></p>
           </header>
           <ol ref={list} className="points__all" onPointerLeave={() => pointAt(null)}>
             {groups.map((group) => {
@@ -174,7 +174,7 @@ export function TopicLevel({ area, id, route }: { area: Area; id: string; route:
         </div>
         {passage && <PointPane passage={passage} view={route.pane} claim={route.claim ?? null} ask={route.ask ?? null} at={hand?.point} onPoint={nearTo} onClose={close}
           onView={(view, ask) => navigate({ view: "map", topic: id, sentence: `s${chosen}`, pane: view, ask })}
-          onClaim={(claim) => navigate({ view: "map", topic: id, sentence: `s${chosen}`, pane: "graph", claim: claim ?? undefined })} />}
+          onClaim={(claim) => navigate({ view: "map", topic: id, sentence: `s${chosen}`, pane: "graph", claim: claim ?? undefined }, { replace: true })} />}
       </section>
       <Others open={area} row="bottom" after={after} />
     </div>

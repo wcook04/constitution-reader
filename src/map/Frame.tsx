@@ -1,9 +1,10 @@
 // What the levels under the whole map share: the way back, where the title was; the other seven areas
-// above and below the open one, in the rows they have on the whole map; and the page a line is from.
+// above and below the open one, in the rows they have on the whole map; and the pages a line is from.
 
-import type { CSSProperties, MouseEvent, ReactNode } from "react";
+import { Fragment, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import type { Area } from "../api";
 import { useCorpus } from "../corpus";
+import { runs, type Run } from "../read/pages";
 import { pageMark, placeName } from "../read/where";
 import { href, navigate, pageOf, parse, TO_MAP, toArea, toTopic } from "../router";
 import { goBack, useWay } from "../way/way";
@@ -78,14 +79,23 @@ export function Others({ open, row, linked, says, after }: OthersProps) {
   );
 }
 
-/** The page the words behind a line are on, which opens them in the full text. */
-export function PageLink({ sentence }: { sentence: string }) {
+/** The pages that the words behind a line are on ("p. 17", or "pp. 17, 34"). Each opens the first of those
+    words there in the full text. */
+export function PageLinks({ from }: { from: readonly string[] }) {
   const corpus = useCorpus();
   const { full } = corpus.editions;
-  const at = full.unit(sentence)!;
+  const pages = runs(from, (sentence) => full.pageOf(sentence));
+  const link = (run: Run, text: string, props: { className?: string; "aria-label"?: string } = {}) => {
+    const at = full.unit(run.at)!;
+    return <a {...props} href={href({ view: "read", edition: "full", sentence: at, pane: "notes" })} title={`${PANE.whole}: ${placeName(corpus, at)}`}>{text}</a>;
+  };
+  if (pages.length === 1) return link(pages[0], pageMark(pages[0].from, pages[0].to), { className: "folio" });
   return (
-    <a className="folio" href={href({ view: "read", edition: "full", sentence: at, pane: "notes" })} title={`${PANE.whole}: ${placeName(corpus, at)}`}>
-      {pageMark(full.pageOf(sentence))}
-    </a>
+    <span className="folio">
+      pp. {pages.map((run, index) => {
+        const mark = pageMark(run.from, run.to);
+        return <Fragment key={run.at}>{index > 0 && ", "}{link(run, mark.replace(/^pp?\. /, ""), { "aria-label": mark })}</Fragment>;
+      })}
+    </span>
   );
 }

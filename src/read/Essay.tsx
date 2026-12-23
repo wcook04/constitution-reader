@@ -3,7 +3,7 @@
 // an ellipsis stands. Each thing a reader can select (a line of the short version, a passage of the
 // full text) is one span, or one in each block it runs through. The marks around the text are drawn
 // outside the words and are never part of them: the PDF's page on the left, with a band in the
-// area's colour, and on the right the other text's name beside words that are in both.
+// area's colour, and on the right what can be done with the words in hand (Beside.tsx).
 //
 // Selection and following are written onto the spans as attributes by ReadPage, outside React,
 // after the Library reader's reader/page/statements.ts: scrolling must not re-render a hundred
@@ -14,14 +14,17 @@ import { Fragment, memo, useLayoutEffect, useRef, type MouseEvent, type ReactNod
 import type { Block, Edition, Section, Segment } from "../api";
 import { useCorpus } from "../corpus";
 import { useGloss } from "../glossary/gloss";
+import { characterAt } from "../graph/inText";
+import { wordsOf } from "../graph/quoting";
 import { focusByKeys } from "../keys";
 import { touch } from "../phone";
-import { href } from "../router";
 import { READING, thousands } from "../words";
 import { pageMark } from "./where";
 
 export interface Pick {
   sentence: string;
+  /** The one sentence pressed, where the words picked are a passage of several. */
+  at?: string;
   /** Picked with the Enter key, which also moves the focus into the notes. */
   enter?: boolean;
 }
@@ -67,8 +70,6 @@ function pieces(block: Block, units: { id: string; start: number; end: number }[
 }
 
 function BlockView({ block, edition, page }: { block: Block; edition: Edition; page?: string }) {
-  const corpus = useCorpus();
-  const other = corpus.other(edition.id);
   const units = unitsIn(block, edition);
   const parts = pieces(block, units);
   const children: ReactNode[] = [];
@@ -97,11 +98,6 @@ function BlockView({ block, edition, page }: { block: Block; edition: Edition; p
     } else children.push(<Fragment key={`gap:${i}`}>{run}</Fragment>);
     i = j;
   }
-  // The other text's name stands beside the words' first line, so it is in the first block they are in.
-  const paired = units.flatMap(({ id }) => {
-    const there = edition.marks.get(id)!.spans[0].block === block.id ? corpus.match(id) : null;
-    return there ? [{ id, there }] : [];
-  });
   return (
     <div className={`blk blk--${block.kind}`} id={block.id} data-block={block.id} data-depth={block.depth ?? undefined}>
       {page && <span className="blk__n" aria-hidden="true">{page}</span>}
@@ -112,15 +108,6 @@ function BlockView({ block, edition, page }: { block: Block; edition: Edition; p
       </span>
       {block.kind === "list_item" && <span className="blk__marker">{block.marker}</span>}
       <p className="blk__text">{children}</p>
-      {paired.length > 0 && (
-        <span className="signs" aria-hidden="true">
-          {paired.map(({ id, there }) => (
-            <a key={id} className="sign" data-sign={id} href={href({ view: "read", edition: other, sentence: there, pane: "notes" })} title={READING.crossTip[other]} tabIndex={-1}>
-              {READING.crossTo[other]}
-            </a>
-          ))}
-        </span>
-      )}
     </div>
   );
 }
@@ -138,20 +125,17 @@ function placeMargins(root: HTMLElement) {
       if (!starts.has(span.dataset.s!)) starts.set(span.dataset.s!, rects[0]);
       lines.push([span, rects[0].top - top, rects[rects.length - 1].bottom - rects[0].top]);
     }
-    // Only the sign of the words in hand shows, so each stands on its own words' first line.
-    for (const sign of block.querySelectorAll<HTMLElement>(".sign")) {
-      const rect = starts.get(sign.dataset.sign!);
-      if (rect) moves.push([sign, rect.top - top]);
+    // What stands beside the words in hand (Beside.tsx) keeps to their first line.
+    for (const beside of block.querySelectorAll<HTMLElement>(".beside")) {
+      const rect = starts.get(beside.dataset.beside!);
+      if (rect) moves.push([beside, rect.top - top]);
     }
   }
   for (const [span, y, height] of lines) {
     span.style.setProperty("--mark-top", `${y.toFixed(1)}px`);
     span.style.setProperty("--mark-height", `${height.toFixed(1)}px`);
   }
-  for (const [sign, y] of moves) {
-    sign.style.top = `${y.toFixed(1)}px`;
-    sign.dataset.placed = "";
-  }
+  for (const [beside, y] of moves) beside.style.top = `${y.toFixed(1)}px`;
 }
 
 /** Whose text this is and when it was published, the original, and what is printed here. */
@@ -208,6 +192,14 @@ function pageMarks(edition: Edition): Map<string, string> {
   return out;
 }
 
+/** Which sentence of a passage stands at a point of the window. */
+function oneAt(edition: Edition, id: string, x: number, y: number): string | undefined {
+  const { sentences } = edition.marks.get(id)!;
+  if (sentences.length < 2) return undefined;
+  const at = characterAt(id, x, y);
+  return at === null ? undefined : sentences[wordsOf(edition, id).sentences.findLastIndex(([from]) => from <= at)];
+}
+
 export const Essay = memo(function Essay({ edition, onPick }: Props) {
   const root = useRef<HTMLDivElement>(null);
 
@@ -234,7 +226,7 @@ export const Essay = memo(function Essay({ edition, onPick }: Props) {
     if (!sentence) return;
     // Selecting words to copy is not a click on the sentence.
     if (!window.getSelection()?.isCollapsed) return;
-    onPick({ sentence });
+    onPick({ sentence, at: target.closest("[data-s]") ? oneAt(edition, sentence, event.clientX, event.clientY) : undefined });
   };
   const pages = pageMarks(edition);
   return (

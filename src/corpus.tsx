@@ -1,6 +1,6 @@
-// The loaded text: the short version and the full text, and the notes on every passage. They are
-// small (about 120 KB sent), so all of it arrives with the first screen. The word list and the search
-// file are fetched when a view first asks for them.
+// The loaded text: the short version and the full text, the notes on every passage and the links between
+// passages. They are small (about 140 KB sent), so all of it arrives with the first screen. The word list
+// and the search file are fetched when a view first asks for them.
 
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import {
@@ -13,13 +13,16 @@ import {
   type Descriptor,
   type Edition,
   type EditionId,
+  type LinkRow,
   type Manifest,
+  type Notes,
   type Pair,
   type Passage,
   type SearchRow,
   type Source,
   type Topic,
 } from "./api";
+import { withLinks } from "./graph/links";
 import { nameLevels } from "./map/names";
 import { EDITION } from "./words";
 
@@ -128,8 +131,8 @@ export function CorpusProvider({ children }: { children: ReactNode }) {
     let live = true;
     (async () => {
       const manifest = await loadManifest();
-      const [text, passages] = await Promise.all([loadText(manifest), object<Record<string, Passage>>(manifest.passages)]);
-      if (live) setCorpus(build(manifest, { short: buildEdition(text.short), full: buildEdition(text.full) }, passages));
+      const [text, notes, links] = await Promise.all([loadText(manifest), object<Record<string, Notes>>(manifest.passages), object<LinkRow[]>(manifest.links)]);
+      if (live) setCorpus(build(manifest, { short: buildEdition(text.short), full: buildEdition(text.full) }, withLinks(notes, links)));
     })().catch((error: unknown) => live && setFailed(String(error)));
     return () => {
       live = false;

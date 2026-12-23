@@ -9,9 +9,12 @@
 // passage keep the selection. On a phone, where the notes cover half the text, such a link lights the
 // words and leaves the notes shut until they are pressed.
 //
-// In the code below a "sentence" is whichever of the two is selected, by the id of its first sentence.
+// In the code below a "sentence" is whichever of the two is selected, by the id of its first sentence. An
+// address can also name one sentence inside a passage of the full text (a search result, a page mark on the
+// map), and so can pressing a passage again: the passage is then the one in hand, and that sentence of it
+// is marked (`exact`).
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { barOver, cramped } from "../bar";
 import { holdPlace } from "../rows/place";
@@ -19,12 +22,15 @@ import { phone, sideways, usePhone } from "../phone";
 import { useLayer } from "../way/layers";
 import { useCorpus } from "../corpus";
 import { useGlossary } from "../glossary/gloss";
+import { heightOf, mark, unmark } from "../graph/inText";
+import { wordsOf } from "../graph/quoting";
 import { acts, focusByKeys, moveFocus } from "../keys";
 import { lostIn } from "../lost";
 import { LostLine } from "../LostLine";
 import { navigate, PANES, type PaneView, type Route } from "../router";
 import { reducedMotion } from "../theme";
 import { READING, SKIP_NOTES } from "../words";
+import { Beside } from "./Beside";
 import { Contents, Where } from "./Contents";
 import { Essay, sentenceAt, type Pick } from "./Essay";
 import { Pane, type PaneState } from "./Pane";
@@ -89,6 +95,9 @@ export function ReadPage({ route }: { route: ReadRoute }) {
   const other = corpus.other(route.edition);
   const column = useRef<HTMLDivElement>(null);
   const named = route.sentence ? (edition.unit(route.sentence) ?? null) : null;
+  const exact = named && route.sentence !== named ? route.sentence! : null;
+  /** Where that sentence stands in its passage. */
+  const one = useMemo(() => (exact ? wordsOf(edition, named!).sentences[edition.marks.get(named!)!.sentences.indexOf(exact)] : null), [edition, named, exact]);
   /** A plain link to a sentence: it names no question or linked passage. */
   const plain = !!named && !route.claim && !route.ask;
   // Such a link opens on that sentence without selecting it. The address goes on naming it, so a reload
@@ -138,16 +147,22 @@ export function ReadPage({ route }: { route: ReadRoute }) {
     return top + (bottom - top) * 0.3;
   };
 
+  const inside = useRef({ named, one });
+  inside.current = { named, one };
   /** How far the window should scroll to seat a sentence on the reading line, raised when that keeps
-   *  the whole sentence clear of the bar and (on a phone) the pane. */
+   *  the whole sentence clear of the bar and (on a phone) the pane. Where the address names one sentence of a
+   *  passage and that would stand under the foot, it takes the passage's place. */
   const seat = (el: HTMLElement, lift = 8) => {
-    const rect = el.getBoundingClientRect();
     const bar = barOver();
     const bottom = essayBottom();
     const floor = bottom - 12;
     let at = readingLine() - lift;
-    if (at + rect.height > floor) at = floor - rect.height >= bar + 12 ? floor - rect.height : bar + (rect.height > bottom - bar ? 12 : (bottom - bar - rect.height) / 2);
-    return Math.max(0, window.scrollY + rect.top - at);
+    const whole = el.getBoundingClientRect();
+    const { named, one } = inside.current;
+    const there = one && el.dataset.s === named ? heightOf(named!, one) : null;
+    const { top, height } = there && at + there.bottom - whole.top > floor ? { top: there.top, height: there.bottom - there.top } : whole;
+    if (at + height > floor) at = floor - height >= bar + 12 ? floor - height : bar + (height > bottom - bar ? 12 : (bottom - bar - height) / 2);
+    return Math.max(0, window.scrollY + top - at);
   };
 
   /** Put a sentence on the reading line, at once. */
@@ -170,11 +185,6 @@ export function ReadPage({ route }: { route: ReadRoute }) {
   useEffect(() => () => {
     window.history.scrollRestoration = "auto";
   }, []);
-
-  // The address may name any sentence of a passage. It goes on under the passage's own name.
-  useEffect(() => {
-    if (named && named !== route.sentence) navigate({ ...route, sentence: named }, { replace: true });
-  }, [named, route]);
 
   // Arriving in a text: at the selected sentence, else where this text was last read (in this
   // visit, or in this history entry before a reload), else its top.
@@ -261,15 +271,15 @@ export function ReadPage({ route }: { route: ReadRoute }) {
       if (performance.now() - touched.current > 1500) return false;
       setLoose(null);
       // Only while this text's address is still the one showing (a click away has not replaced it).
-      const showing = window.location.hash.split("?")[0] === `#/read/${route.edition}/${loose}`;
-      if (route.sentence === loose && showing) navigate({ view: "read", edition: route.edition, pane: route.pane }, { replace: true });
+      const showing = window.location.hash.split("?")[0] === `#/read/${route.edition}/${route.sentence}`;
+      if (named === loose && showing) navigate({ view: "read", edition: route.edition, pane: route.pane }, { replace: true });
       return true;
     };
     if (drop()) return;
     const later = () => drop() && window.removeEventListener("scroll", later);
     window.addEventListener("scroll", later, { passive: true });
     return () => window.removeEventListener("scroll", later);
-  }, [loose, follow, route.sentence, route.edition, route.pane]);
+  }, [loose, follow, named, route.sentence, route.edition, route.pane]);
 
   // Following the scroll: the sentence on the reading line.
   useEffect(() => {
@@ -307,11 +317,12 @@ export function ReadPage({ route }: { route: ReadRoute }) {
     for (const el of lit.current[attr] ?? []) el.removeAttribute(attr);
     const root = column.current;
     const wanted = typeof sentence === "string" ? [sentence] : (sentence ?? []);
-    lit.current[attr] = root ? wanted.flatMap((id) => [...root.querySelectorAll<HTMLElement>(`[data-s="${CSS.escape(id)}"], [data-band="${CSS.escape(id)}"], [data-sign="${CSS.escape(id)}"]`)]) : [];
+    lit.current[attr] = root ? wanted.flatMap((id) => [...root.querySelectorAll<HTMLElement>(`[data-s="${CSS.escape(id)}"], [data-band="${CSS.escape(id)}"]`)]) : [];
     for (const el of lit.current[attr]) el.setAttribute(attr, "");
   }, []);
   useEffect(() => light("data-pin", pin), [light, pin, edition]);
-  useEffect(() => light("data-follow", pin ? null : !alone ? follow : small ? loose : null), [light, follow, pin, alone, small, loose, edition]);
+  // With the notes shut nothing is lit but the words that a link opened on.
+  useEffect(() => light("data-follow", pin ? null : alone ? loose : follow), [light, follow, pin, alone, loose, edition]);
   useEffect(() => {
     // Where the notes would cover the text, a link to a sentence shows the sentence and leaves them shut.
     if (pin && !phone() && place.alone && !(cramped() && arrived.current === pin)) setAlone(false);
@@ -325,6 +336,13 @@ export function ReadPage({ route }: { route: ReadRoute }) {
     const at = subject ?? edition.order[0];
     stops.current = setStop(at ? span(at) : null, !!pin || (!!follow && !alone), stops.current);
   }, [subject, pin, follow, alone, edition, glossary, span]);
+  // The one sentence that the address names is marked while its passage is in hand.
+  const shown = subject === named ? one : null;
+  useLayoutEffect(() => {
+    if (!shown) return;
+    mark("sentence", named!, [shown]);
+    return () => unmark("sentence");
+  }, [shown, named, glossary]);
   /** The focus goes with the sentence chosen by a key. A reader who has only used the pointer and the
    *  arrows sees the sentence light up as before, without a ring round it as well (read.css). */
   const focusSentence = useCallback((el: HTMLElement | null) => {
@@ -379,25 +397,6 @@ export function ReadPage({ route }: { route: ReadRoute }) {
     return () => cancelAnimationFrame(frame);
   }, [pin, span, bring, uncover]);
 
-  // The graph is also a way into the text. The sentences that make the passage opened in it are marked,
-  // as are those of the card under the pointer while it is there. Neither scrolls the text: the places
-  // under the drawing do that. Leaving the opened passage brings the sentence in hand back into view.
-  const [made, setMade] = useState<{ claim: string | null; sentences: readonly string[] }>({ claim: null, sentences: [] });
-  const onPlaces = useCallback(
-    (kind: "open" | "point", claim: string | null, sentences: readonly string[]) => {
-      if (kind === "point") light("data-claim-point", sentences);
-      else setMade((was) => (was.claim === claim && was.sentences.join(" ") === sentences.join(" ") ? was : { claim, sentences }));
-    },
-    [light],
-  );
-  const opened = route.claim ?? null;
-  useEffect(() => light("data-claim", opened && made.claim === opened ? made.sentences : []), [light, made, opened, edition]);
-  const was = useRef<string | null>(opened);
-  useEffect(() => {
-    if (!opened && was.current && pin) bring(span(pin));
-    was.current = opened;
-  }, [opened, pin, span, bring]);
-
   // Where the text switch lands, and where this text reopens.
   useEffect(() => {
     if (!subject) return;
@@ -433,14 +432,17 @@ export function ReadPage({ route }: { route: ReadRoute }) {
   );
   const onPick = useCallback(
     (pick: Pick) => {
-      clicked.current = pick.sentence !== pin;
-      const show = () => select(pick.sentence);
+      // Pressed again, the passage in hand gives the one sentence that was pressed, and then all of it again.
+      const again = pick.sentence === pin;
+      const next = !again ? pick.sentence : pick.enter ? route.sentence! : pick.at && pick.at !== route.sentence ? pick.at : pick.sentence;
+      clicked.current = !again;
+      const show = () => select(next);
       // The text is set again, narrower, beside the notes: the sentence pressed keeps its height.
       if (sideways() && !pin) holdPlace(span(pick.sentence), show);
       else show();
       if (pick.enter) enterNotes(pick.sentence);
     },
-    [select, pin, enterNotes, span],
+    [select, pin, route.sentence, enterNotes, span],
   );
   const release = useCallback(() => {
     setLoose(null);
@@ -490,21 +492,22 @@ export function ReadPage({ route }: { route: ReadRoute }) {
     document.addEventListener("focusin", left);
     return () => document.removeEventListener("focusin", left);
   }, [alone, closeNotes]);
+  /** The words in hand as the address is to name them: by the one sentence it names already, or by the passage. */
+  const inAddress = subject === named ? route.sentence : subject ?? undefined;
   const setView = useCallback(
     (view: PaneView, ask?: number) => {
       // The URL of an opened answer is also its share link. Changing tab replaces the entry.
       setLoose(null);
-      navigate({ view: "read", edition: route.edition, sentence: subject ?? undefined, pane: view, claim: route.claim, ask }, { replace: !!pin });
+      navigate({ view: "read", edition: route.edition, sentence: inAddress, pane: view, claim: route.claim, ask }, { replace: !!pin });
     },
-    [pin, subject, route.edition, route.claim],
+    [pin, inAddress, route.edition, route.claim],
   );
   const setClaim = useCallback(
     (claim: string | null) => {
-      const sentence = pin ?? follow;
       setLoose(null);
-      navigate({ ...route, pane: "graph", sentence: sentence ?? undefined, claim: claim ?? undefined });
+      navigate({ ...route, pane: "graph", sentence: inAddress, claim: claim ?? undefined }, { replace: !!pin });
     },
-    [pin, follow, route],
+    [pin, inAddress, route],
   );
 
   // A topic in the contents column is a way through the text: selecting it fades the others and goes
@@ -617,6 +620,8 @@ export function ReadPage({ route }: { route: ReadRoute }) {
         )}
         <Essay edition={edition} onPick={onPick} />
       </div>
+      {/* After the text, which it finds its place in once the text is on the page. */}
+      {subject && (pin || !alone) && <Beside edition={edition} sentence={subject} exact={subject === named ? exact : null} selected={!!pin} span={span} />}
       {alone && !small && (
         <button type="button" className="pane-open" onClick={() => {
           setAlone(false);
@@ -628,16 +633,16 @@ export function ReadPage({ route }: { route: ReadRoute }) {
         onClose={() => closeNotes()}
         edition={edition}
         sentence={subject}
+        exact={subject === named ? exact : null}
         state={state}
         view={route.pane}
         claim={route.claim ?? null}
         ask={route.ask ?? null}
         onAuto={release}
         onReturn={() => subject && placeOn(subject)}
-        onStay={() => subject && select(subject)}
+        onStay={() => inAddress && select(inAddress)}
         onView={setView}
         onClaim={setClaim}
-        onPlaces={onPlaces}
       />}
     </div>
   );

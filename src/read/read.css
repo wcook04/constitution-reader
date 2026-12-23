@@ -210,10 +210,6 @@
   }
 }
 
-.s:is([data-claim], [data-claim-point]) {
-  background-color: color-mix(in oklab, var(--lit-line) 9%, transparent);
-}
-
 .s:is([data-follow], [data-pin]) {
   background-color: color-mix(in oklab, var(--lit-line) 27%, transparent);
   -webkit-box-decoration-break: clone;
@@ -221,19 +217,14 @@
   border-radius: 3px;
 }
 
-/* A second track beside the topic colours spans the actual lines of the sentence.
-   The graph can mark several passages at once. The selected one stays solid. */
-.s:is([data-follow], [data-pin], [data-claim], [data-claim-point])::before {
+/* A second track beside the topic colours spans the actual lines of the sentence. */
+.s:is([data-follow], [data-pin])::before {
   content: "";
   position: absolute;
+  z-index: 1;
   left: calc(var(--rail-left) + 6px);
   top: var(--mark-top);
   height: var(--mark-height);
-  border-left: 3px dashed var(--lit-line);
-}
-
-.s:is([data-follow], [data-pin])::before {
-  z-index: 1;
   border-left: 3px solid var(--lit-line);
   border-radius: 2px;
 }
@@ -252,6 +243,16 @@
    (`data-keys` is written by keys.ts). */
 html:not([data-keys]) .s:focus-visible {
   outline: none;
+}
+
+/* The passage in hand has the ring round its bar. Round the words it would put a box on every line. */
+html[data-keys] .s:is([data-follow], [data-pin]):focus-visible {
+  outline: none;
+}
+
+html[data-keys] .s:is([data-follow], [data-pin]):focus-visible::before {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
 }
 
 /* Anthropic's own links keep a link's look: a thin solid line of the ink, close under the words.
@@ -299,37 +300,23 @@ html:not([data-keys]) .s:focus-visible {
   opacity: 0.85;
 }
 
-/* The other text's name on the right, on the line where the sentence in hand begins, when that text
-   speaks to the same point. Other sentences show none. */
-.signs {
+/* On the right, on the line where the words in hand begin (Beside.tsx). */
+.beside {
   position: absolute;
-  top: 0;
   left: calc(100% + 0.5rem);
+  display: grid;
+  gap: 0.6rem;
   width: 4rem;
-  height: 100%;
-  pointer-events: none;
+  font: 1rem/1.2 var(--font-sans);
 }
 
-.sign {
-  position: absolute;
-  left: 0;
-  display: none;
+.beside a {
   color: var(--comparison);
-  font-family: var(--font-sans);
-  font-size: 1rem;
-  line-height: 1.2;
-  cursor: pointer;
-  pointer-events: auto;
 }
 
-.sign[data-placed]:is([data-pin], [data-follow]) {
-  display: block;
-}
-
-.sign:hover {
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
+.beside .cite-these {
+  display: grid;
+  gap: 0.6rem;
 }
 
 /* ---- Contents ----------------------------------------------------------------------------- */
@@ -641,6 +628,43 @@ html:not([data-keys]) .s:focus-visible {
   color: var(--ink);
 }
 
+/* What can be done with some words (Cite.tsx). */
+.cite-these {
+  display: inline-flex;
+  align-items: baseline;
+  justify-items: start;
+  gap: 1.2em;
+  white-space: nowrap;
+}
+
+.cite-these :is(a, button) {
+  color: var(--comparison);
+}
+
+/* Both words have one place, so nothing beside them moves. */
+.cite-these__copy {
+  display: inline-grid;
+  text-align: left;
+}
+
+.cite-these__copy > span {
+  grid-area: 1 / 1;
+}
+
+.cite-these__copy:not([data-done]) > :last-child,
+.cite-these__copy[data-done] > :first-child {
+  visibility: hidden;
+}
+
+.context__place {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 1.2em;
+  margin-top: 1.4rem;
+  color: var(--ink-2);
+  font-size: var(--fs-links);
+}
+
 /* Auto select and Manual: two sides of one switch in the site's segmented style (app.css .seg),
    the side in force a quiet tint with ink words rather than a filled block. */
 .mode-switch {
@@ -873,20 +897,20 @@ html[data-keys] .tabs__tab:focus-visible {
 }
 
 /* Where the notes, or a drawing, run on past an edge, they fade out along it (edges.ts). */
-:is(.pane__body, .lg) {
+:is(.pane__body, .links) {
   --above: 0px;
   --below: 0px;
 }
 
-:is(.pane__body, .lg)[data-above] {
+:is(.pane__body, .links)[data-above] {
   --above: 2.25rem;
 }
 
-:is(.pane__body, .lg)[data-below] {
+:is(.pane__body, .links)[data-below] {
   --below: 2.75rem;
 }
 
-:is(.pane__body, .lg):is([data-above], [data-below]) {
+:is(.pane__body, .links):is([data-above], [data-below]) {
   mask-image: linear-gradient(transparent, #000 var(--above), #000 calc(100% - var(--below)), transparent);
 }
 
@@ -980,12 +1004,6 @@ html[data-keys] .tabs__tab:focus-visible {
   text-underline-offset: 0.18em;
 }
 
-.context__lead {
-  font-size: 1.0625rem;
-  line-height: 1.5;
-  text-wrap: pretty;
-}
-
 /* The January tab: what changed, then January's words and December's. */
 .compare__row + .compare__row {
   margin-top: calc(var(--fs-main) * 1.35);
@@ -1066,6 +1084,11 @@ html[data-keys] .tabs__tab:focus-visible {
   text-wrap: pretty;
 }
 
+/* What Anthropic's own list says of the change, after it. */
+.compare__says + .compare__says {
+  margin-top: 0.55em;
+}
+
 .compare__more {
   display: flex;
   flex-wrap: wrap;
@@ -1083,101 +1106,6 @@ html[data-keys] .tabs__tab:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 2.2rem;
   }
-}
-
-/* The Graph tab: the drawing in the pane's full height, and one line of words under it. */
-.dock {
-  --fs-card: clamp(16px, calc(var(--fs-main) * 0.86), 25px);
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.dock__canvas {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 8rem;
-}
-
-/* Under the drawing: how the passage under the pointer is linked to the one in the middle, or the words
-   of a passage opened from the drawing. All of them lie in one cell, so the drawing never moves. */
-.dock__explain {
-  display: grid;
-  flex: none;
-  /* All of it in every ordinary case; only a window too short for the drawing and the words scrolls them. */
-  max-height: 40%;
-  padding: 0.5rem var(--pane-inset);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  color: var(--ink);
-  font-size: var(--fs-label);
-  line-height: 1.45;
-  text-wrap: pretty;
-}
-
-.dock__explain:empty {
-  display: none;
-}
-
-.pane .dock__explain > p {
-  grid-area: 1 / 1;
-  max-inline-size: var(--line);
-  margin: 0;
-  visibility: hidden;
-}
-
-.dock__explain > p[data-on] {
-  visibility: visible;
-}
-
-.pane .dock__explain > .dock__hint {
-  color: var(--ink-2);
-}
-
-.dock__places {
-  color: var(--ink-2);
-}
-
-/* What each kind of line means, and the rest of the linked passages. */
-.dock__foot {
-  display: flex;
-  flex: none;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.2rem 1.6rem;
-  padding: 0.5rem var(--pane-inset) 0.6rem;
-  color: var(--ink-2);
-  font-size: var(--fs-label);
-  line-height: 1.35;
-}
-
-.dock__foot:empty {
-  display: none;
-}
-
-.dock__key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem 1.4rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.dock__more {
-  margin-left: auto;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
-}
-
-.dock__more:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
 }
 
 /* ---- Narrower windows ------------------------------------------------------------------- */
@@ -1335,7 +1263,7 @@ html[data-keys] .tabs__tab:focus-visible {
     display: inline;
   }
 
-  .signs,
+  .beside,
   .blk__n {
     display: none;
   }
@@ -1359,45 +1287,35 @@ html[data-keys] .tabs__tab:focus-visible {
   }
 }
 
-/* ---- The points linked to the passage (Linked.tsx): how each bears on it, then the point, with the ring it
-   has on the map ---- */
-.linked {
+/* ---- The points linked to the passage (Linked.tsx), each with the ring it has on the map. The rings stand in
+   the column of the questions' plus marks, and the words begin where the questions do. ---- */
+.pane .linked {
   display: grid;
-  gap: 0.55em;
+  gap: 0.5em;
   margin: 1.15em 0 0;
-  padding-top: 1em;
+  padding: 1em 0 0;
   border-top: 1px solid var(--rule);
-  font-size: max(var(--fs-label), 1.75cqi);
+  font-size: var(--fs-links);
   line-height: 1.35;
+  list-style: none;
+  text-wrap: balance;
 }
 
-.asks + .linked {
+.pane .asks + .linked {
   margin-top: 0;
   border-top: 0;
 }
 
-.linked > div {
-  display: grid;
-  grid-template-columns: 9.4em minmax(0, 1fr);
-  gap: 0.35em 1em;
-}
-
-.linked dt {
-  color: var(--ink-2);
-}
-
-.linked dd {
+.linked > li {
   position: relative;
-  grid-column: 2;
-  margin: 0;
-  padding-left: 1.25em;
+  padding-left: 1.55rem;
 }
 
-.linked dd::before {
+.linked > li::before {
   content: "";
   position: absolute;
-  top: 0.56em;
-  left: 0.12em;
+  top: calc(0.675em - 0.168em);
+  left: calc(0.45rem - 0.168em);
   width: 0.336em;
   height: 0.336em;
   border-radius: 50%;
@@ -1406,28 +1324,19 @@ html[data-keys] .tabs__tab:focus-visible {
   outline-offset: 0.065em;
 }
 
+/* The word that joins a line, or a linked point, to the passage's name. */
+.goes-on {
+  color: var(--ink-2);
+}
+
 .pane .linked a {
   color: var(--ink);
   text-decoration: none;
 }
 
-/* In a narrow pane each relation stands over its points. */
-@container (max-width: 30rem) {
-  .linked {
-    gap: 0.95em;
-  }
-  .linked > div {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .linked dd {
-    grid-column: 1;
-  }
-}
-
 /* Why it is linked. */
-.linked dd p {
+.linked p {
   margin: 0.25em 0 0.6em;
-  max-inline-size: var(--line);
   color: var(--ink-2);
   line-height: 1.45;
   text-wrap: pretty;
@@ -1464,6 +1373,7 @@ html[data-keys] .tabs__tab:focus-visible {
   line-height: 1.35;
   text-align: left;
   cursor: pointer;
+  text-wrap: balance;
 }
 
 /* A plus that turns to a minus when the answer is open. */
@@ -1510,7 +1420,7 @@ html[data-keys] .tabs__tab:focus-visible {
 }
 
 .ask__a {
-  padding: 0 0.1rem 0.75rem 1.45rem;
+  padding: 0 0.1rem 0.75rem 1.55rem;
   color: var(--ink);
   font-size: 1rem;
   line-height: 1.5;
@@ -1612,39 +1522,38 @@ html[data-keys] .tabs__tab:focus-visible {
 }
 
 /* Running text in the pane keeps to a comfortable line, whatever the pane's width: about 80 characters. */
-.pane .view p:not(.context__lead),
-.pane .view :is(dd, li),
+.pane .view p,
+.pane .view li,
 .pane .ask__a {
   max-inline-size: var(--line);
 }
 
-/* A short version is a list: small plain markers, the point first in bold, clear space between items. */
-.bullets {
+/* What a passage says in short (Pane.tsx, Lines): each line goes on from the passage's name. */
+.lines {
+  display: grid;
+  gap: 0.42em;
   margin: 0;
-  padding-left: 1.15em;
-  list-style: disc;
+  padding: 0;
+  font-size: var(--fs-row);
+  line-height: 1.45;
+  list-style: none;
+  text-wrap: pretty;
 }
 
-.bullets > li + li {
-  margin-top: 0.45em;
+/* The pages an answer comes from. */
+.ask__pages {
+  color: var(--ink-2);
+  font-size: 0.86em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.bullets > li::marker {
-  color: var(--ink-3);
-  font-size: 0.8em;
-}
-
-.bullets b {
-  font-weight: 600;
-  color: var(--ink);
+.pane .ask__pages a {
+  color: inherit;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
 }
 
 /* The type in Context grows with the pane (the sizes are in styles/base.css). */
-html .pane .context .context__lead {
-  font-size: var(--fs-main);
-  line-height: 1.5;
-}
-
 html .pane .context .ask__q,
 html .pane .context .ask__a {
   font-size: var(--fs-row);
@@ -1758,12 +1667,6 @@ html .pane .context .ask__a {
     margin: 0;
     min-height: 2.75rem;
     box-shadow: var(--shadow-sheet);
-  }
-
-  /* A phone has no pointer to rest on a card: only a passage opened from the drawing has words under it. */
-  .dock__why,
-  .dock__explain:not(:has(.dock__opened)) {
-    display: none;
   }
 
   /* A drawing needs more of a phone than a paragraph does. */

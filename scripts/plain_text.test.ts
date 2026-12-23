@@ -10,7 +10,7 @@ import { guideText, mapText, readCorpus } from "./plain_text";
 
 const web = join(import.meta.dirname, "..");
 const corpus = readCorpus(join(web, "public", "data"));
-const { manifest, passages, text } = corpus;
+const { manifest, passages, links, text } = corpus;
 const map = mapText(corpus, homepage);
 const guide = guideText(corpus, homepage);
 
@@ -25,9 +25,28 @@ describe("the map as text", () => {
     expect(new Set(ids).size).toBe(manifest.counts.passages);
   });
 
-  test("has every link once, at the end it runs from, and every change", () => {
-    const kinds = "comes back to|spells out|is an example of|gives a reason for|limits|pulls against|is compared with";
-    expect(map.match(new RegExp(`^ +- (${kinds}) \\[`, "gm"))).toHaveLength(manifest.counts.links);
+  test("has every note and every question under its own point", () => {
+    const [points] = map.split("\n## How each area bears");
+    for (const passage of Object.values(passages)) {
+      const from = points.indexOf(`- [${passage.title}](`);
+      const next = points.slice(from).search(/\n(?: {2})?(?:- \[|#)/);
+      const under = `${points.slice(from, next < 0 ? undefined : from + next)}\n`;
+      for (const { word, text } of passage.lines) expect(under).toContain(`  - ${word} ${text}\n`);
+      for (const { q, a } of passage.questions) expect(under).toContain(`  - “${q}” ${a}\n`);
+    }
+  });
+
+  test("has every link once, with its word and its reason, and every change", () => {
+    const lines = map.split("\n").filter((line) => /^ +- [a-z][a-z ]+ \[/.test(line));
+    expect(lines).toHaveLength(manifest.counts.links);
+    expect(lines.filter((line) => line.endsWith(" (Linked in the constitution.)"))).toHaveLength(links.filter((link) => link.stated).length);
+    for (const { between: [one, other], words: [word], why } of links) {
+      const under = map.indexOf(`- [${passages[one].title}](`);
+      const at = map.indexOf(`- ${word} [${passages[other].title}](${homepage}#/topic/${passages[other].topic_ids[0]}/${passages[other].sentences[0]}): ${why}`, under);
+      expect(at, `${one} ${word} ${other}`).toBeGreaterThan(under);
+      // No other point comes between the two.
+      expect(map.slice(under + 3, at)).not.toMatch(/\n(?: {2})?- \[/);
+    }
     expect(map.match(/\?v=january\): /g)).toHaveLength(manifest.counts.changes);
   });
 });
@@ -49,13 +68,10 @@ test.each([["map.md", map], ["llms.txt", guide]])("every address in %s opens a p
   }
 });
 
-test("every link in the data is stored at both ends, once", () => {
-  for (const passage of Object.values(passages)) {
-    expect(new Set(passage.links.map((link) => `${link.to} ${link.kind} ${link.out}`)).size).toBe(passage.links.length);
-    for (const link of passage.links) {
-      expect(passages[link.to].links.filter((back) => back.to === passage.id && back.kind === link.kind && back.out !== link.out && back.stated === link.stated)).toHaveLength(1);
-    }
-  }
+test("the guide accounts for every sentence number", () => {
+  const [, first, last, more] = guide.match(/sentences \(s(\d+) to s(\d+)((?:, and s\w+)*)\)/)!;
+  const range = Array.from({ length: Number(last) - Number(first) + 1 }, (_, nth) => `s${Number(first) + nth}`);
+  expect([...range, ...(more.match(/s\w+/g) ?? [])].sort()).toEqual(Object.keys(text.full.marks).sort());
 });
 
 test("the first page has the site's title and address, and its picture's size", () => {

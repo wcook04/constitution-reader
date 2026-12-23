@@ -25,7 +25,7 @@ export function arrive(moving: ReadonlySet<string>, waits: ReadonlyMap<number, n
   for (const el of all(".pane--map")) come(el, 20, { translate: "14px" }, 420);
 
   let nth = 0;
-  for (const row of all(".mains__row, .points__row")) {
+  for (const row of all(".mains__row, .mains__names, .points__row")) {
     const dot = row.querySelector<HTMLElement>("[data-dot]")?.dataset.dot ?? row.dataset.bead ?? row.querySelector<HTMLElement>("[data-bead]")?.dataset.bead;
     // A sentence comes when its dot is most of the way there.
     come(row, 45 + (waits.get(Number(dot)) ?? Math.min(nth * STEP, 220)), { translate: "-8px" }, 360);

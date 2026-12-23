@@ -1,0 +1,561 @@
+/* The Graph tab's drawing (LinkGraph.tsx): the passage in hand, and a line to each passage linked to it with
+   the word that joins the two. Every length is in the drawing's own type size, which is set to fill the
+   pane (fit.ts): `--size` runs from 0, the smallest, to 1. */
+
+.dock {
+  --fs-most: var(--fs-row);
+  --fs-least: 15px;
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.links {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  container-type: inline-size;
+}
+
+.links__stage {
+  --line: color-mix(in oklab, var(--rel-supports) 85%, var(--ink));
+  --mark: color-mix(in oklab, var(--lit-line) 36%, var(--lit-wash));
+  /* From the top of a card to its first line of words, and one line of a title. */
+  --head: 0.55em;
+  --title: 1.3em;
+  --side: 0.8em;
+  --gap: 0.45em;
+  /* The line that runs down: how far in from the first card's edge, how wide it turns into a branch, and its
+     stroke, with that of the way to the open link. */
+  --down: 1.2em;
+  --turn: 0.5em;
+  --thin: max(1.5px, 0.085em);
+  --thick: max(2.5px, 0.14em);
+  box-sizing: border-box;
+  height: max(100%, var(--tall, 0px));
+  padding: calc(0.85 * var(--fs-label)) var(--pane-inset);
+  font-size: calc(var(--fs-least) + (var(--fs-most) - var(--fs-least)) * var(--size, 1));
+  line-height: 1.4;
+}
+
+.links :is(h2, h3) {
+  margin: 0;
+  font: 600 1em/var(--title) var(--font-sans);
+  text-wrap: balance;
+}
+
+.links p {
+  margin: 0;
+}
+
+/* ---- A card: the ground and the outline are its area's ---- */
+
+.links__home,
+.link::before {
+  border: 1px solid color-mix(in oklab, var(--tone) 30%, var(--panel));
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+
+/* The card of the passage in hand is as tall as the words on it that the open link needs (fit.ts). */
+.links__home {
+  box-sizing: border-box;
+  height: var(--home);
+  overflow: hidden;
+  padding: var(--head) var(--side);
+  transition: height 280ms var(--ease-move);
+}
+
+.links__home h2:not(:last-child) {
+  padding-bottom: 0.45em;
+}
+
+.links__said {
+  position: relative;
+  margin: 0;
+  color: var(--ink);
+  font: 400 1em/1.45 var(--font-serif);
+}
+
+/* Of the whole passage and the words quoted, the one that does not show is laid out all the same, to be measured. */
+.links__said[data-whole] .links__quoted,
+.links__said:not([data-whole]) .links__all {
+  position: absolute;
+  inset: 0 0 auto;
+  visibility: hidden;
+}
+
+.links__all p + p {
+  padding-top: 0.4em;
+}
+
+.links__all p[data-marker] {
+  position: relative;
+  padding-left: 1.05em;
+}
+
+.links__all p[data-marker]::before {
+  content: attr(data-marker);
+  position: absolute;
+  left: 0.05em;
+  color: var(--ink-2);
+}
+
+/* The words quoted for each link lie over one another, and those of the open one show. */
+.links__quoted {
+  display: grid;
+  align-items: start;
+}
+
+.links__quoted > p {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 120ms var(--ease-out), visibility 0s 120ms;
+}
+
+.links__quoted > p[data-on] {
+  visibility: inherit;
+  opacity: 1;
+  transition: opacity 200ms 80ms var(--ease-out), visibility 0s;
+}
+
+/* The words that show the link that is open, on the cards. */
+.lit {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+}
+
+.lit[data-on] {
+  background: var(--mark);
+  box-shadow: 0 0 0 0.1em var(--mark);
+}
+
+/* Some of a passage's words in the text itself: those of the open link, those that a note comes from, or the one
+   sentence the address names (inText.ts). */
+::highlight(words) {
+  background-color: color-mix(in oklab, var(--lit-line) 52%, var(--lit-wash));
+}
+
+.links__page {
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 0.86em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.links__word {
+  white-space: nowrap;
+}
+
+/* ---- The links ---- */
+
+.links__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  position: relative;
+  display: grid;
+  flex: 0 0 auto;
+  transition: flex-grow 280ms var(--ease-move), grid-template-rows 280ms var(--ease-move);
+}
+
+.link[data-open] {
+  flex-grow: 1;
+}
+
+.link::before {
+  content: "";
+  transition: border-color var(--t-hover) var(--ease-out), background-color var(--t-hover) var(--ease-out);
+}
+
+/* What opens under a link's line and its title. It takes no height of its own: the open link has what the
+   others leave. */
+.link__why,
+.link__body {
+  contain: size;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 160ms var(--ease-out), visibility 0s 280ms;
+}
+
+.link[data-open] :is(.link__why, .link__body) {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 220ms 80ms var(--ease-out), visibility 0s;
+}
+
+.link__title {
+  position: relative;
+  min-width: 0;
+}
+
+.links .link__title button {
+  display: block;
+  width: 100%;
+  padding: var(--head) var(--side);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-wrap: inherit;
+  cursor: pointer;
+}
+
+.link[data-open] .link__title button {
+  cursor: default;
+}
+
+.link__title button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -3px;
+  border-radius: var(--radius-card);
+}
+
+.link__body {
+  display: flex;
+  flex-direction: column;
+  padding-inline: var(--side);
+}
+
+.link__body > * {
+  flex: none;
+}
+
+.links .link__go {
+  margin-top: auto;
+  padding: 0.5em 0 0.6em;
+}
+
+.links .link__go a {
+  color: var(--tone);
+  font: 500 0.94em/1.3 var(--font-sans);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* ---- The word on a line, and the reason under it ---- */
+
+.link__line {
+  color: var(--line);
+}
+
+.link__word {
+  color: var(--ink-2);
+  font: 600 1em/1 var(--font-sans);
+  white-space: nowrap;
+  transition: color var(--t-hover) var(--ease-out);
+}
+
+.link[data-open] .link__word {
+  color: var(--lit);
+}
+
+/* The line that runs down past this link to the next, and the turn into this one. */
+.link:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: var(--down);
+  width: var(--thin);
+  background: var(--line);
+  transition: background-color 200ms var(--ease-out);
+}
+
+.link[data-passed]::after {
+  background: var(--lit-line);
+}
+
+.link__join::before {
+  transition: border-color 200ms var(--ease-out);
+}
+
+.link:is([data-passed], [data-open]) .link__join::before {
+  border-left-color: var(--lit-line);
+}
+
+/* The way to the open link lies over the line that runs on past it. */
+.link[data-open] .link__join::before {
+  z-index: 1;
+  border-bottom-color: var(--lit-line);
+  border-width: 0 0 var(--thick) var(--thick);
+}
+
+.link__why > p {
+  color: var(--ink);
+  font-size: 0.97em;
+}
+
+.link__why > .link__by {
+  padding-top: 0.4em;
+  color: var(--ink-2);
+  font-size: max(13px, 0.88em);
+}
+
+/* ---- A wide pane: the passage in hand at the left and its links at the right. One line runs down from the
+        first card, with a branch to each of the others; the card lies over the lines, so a branch level with
+        it leaves its edge. ---- */
+
+@container (min-width: 35em) {
+  .links__stage {
+    --all: calc(100cqi - 2 * var(--pane-inset));
+    --first: calc(0.335 * var(--all));
+    --card: calc(0.379 * var(--all));
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  /* Beside many links the first card is narrower, and their titles have more to a line and stand closer. */
+  .links__stage[data-many] {
+    --head: 0.45em;
+    --gap: 0.38em;
+    --first: calc(0.285 * var(--all));
+    --card: calc(0.411 * var(--all));
+  }
+
+  /* And closer still where the smallest type is a little too tall (fit.ts). */
+  .links__stage[data-close] {
+    --head: 0.36em;
+    --title: 1.25em;
+    --gap: 0.24em;
+    padding-block: calc(0.46 * var(--fs-label));
+  }
+
+  .links__stage[data-close] .link__go {
+    padding-block: 0.3em 0.45em;
+  }
+
+  .links__home {
+    z-index: 2;
+    grid-area: 1 / 1;
+    align-self: start;
+    width: var(--first);
+  }
+
+  .links__rows {
+    grid-area: 1 / 1;
+  }
+
+  .link {
+    grid-template-columns: var(--first) minmax(0, 1fr) var(--card);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .link::before {
+    grid-area: 1 / 3 / -1 / -1;
+  }
+
+  .link__join {
+    contain: size;
+    position: relative;
+    grid-area: 1 / 2 / -1 / 3;
+    overflow: visible clip;
+  }
+
+  /* The turn from the line that runs down into this branch. */
+  .link__join::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: calc(var(--down) - var(--first));
+    box-sizing: border-box;
+    width: var(--turn);
+    height: calc(var(--head) + var(--title) / 2 + var(--thin) / 2);
+    border: 0 solid var(--line);
+    border-width: 0 0 var(--thin) var(--thin);
+    border-bottom-left-radius: var(--turn);
+  }
+
+  /* Level with the first line of the two titles. */
+  .link__line {
+    display: flex;
+    align-items: center;
+    box-sizing: content-box;
+    height: var(--title);
+    padding-top: var(--head);
+  }
+
+  .link__line::before,
+  .link__line::after {
+    content: "";
+    flex: 0 0 auto;
+    width: calc(var(--first) - var(--down) - var(--turn) + 0.9em);
+    height: var(--thin);
+    margin: 0 0.4em 0 calc(var(--down) + var(--turn) - var(--first));
+    background: currentColor;
+  }
+
+  .link__line::after {
+    flex: 1 1 0;
+    width: auto;
+    margin: 0 0 0 0.4em;
+  }
+
+  .link[data-ours] .link__line::before,
+  .link[data-ours] .link__line::after {
+    background: linear-gradient(to right, currentColor 58%, transparent 0) 0 0 / max(7px, 0.4em) 100% repeat-x;
+  }
+
+  .link[data-open] .link__line {
+    color: var(--lit-line);
+  }
+
+  .link[data-open] .link__line::before,
+  .link[data-open] .link__line::after {
+    height: var(--thick);
+  }
+
+  .link__why {
+    contain: none;
+    padding: 0.1em 0.6em 0.1em 1.3em;
+  }
+
+  .link__title {
+    grid-area: 1 / 3;
+  }
+
+  .link__body {
+    grid-area: 2 / 3;
+  }
+
+  /* On to the next, over the gap between the two. */
+  .link:not(:last-child)::after {
+    top: 0;
+    bottom: calc(-1 * var(--gap));
+  }
+}
+
+@container (min-width: 35em) and (max-width: 600px) {
+  .links__stage {
+    padding-block: calc(0.5 * var(--fs-label));
+  }
+
+  .links__stage[data-many] {
+    --head: 0.4em;
+    --first: calc(0.255 * var(--all));
+    --card: calc(0.45 * var(--all));
+  }
+}
+
+/* ---- A narrow pane: the passage in hand on top. One line runs down from it, with a branch to each linked
+        card; the word that joins the two stands over the card. ---- */
+
+@container (max-width: 34.99em) {
+  .links__stage {
+    --down: 0.55em;
+    --turn: 0.4em;
+    --in: 1.8em;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .links__home {
+    flex: none;
+  }
+
+  .links__rows {
+    --gap: 0px;
+    flex: 1 1 auto;
+  }
+
+  .link {
+    grid-template-columns: var(--in) minmax(0, 1fr);
+    grid-template-rows: auto 0px auto minmax(0, 1fr);
+  }
+
+  .link[data-open] {
+    grid-template-rows: auto var(--why, 0px) auto minmax(0, 1fr);
+  }
+
+  .link::before {
+    grid-area: 3 / 2 / -1 / -1;
+  }
+
+  .link__join {
+    display: contents;
+  }
+
+  .link__join::before {
+    content: "";
+    grid-area: 1 / 1 / 3 / 2;
+    margin: 0 0 calc(-1 * (var(--head) + var(--title) / 2)) var(--down);
+    border: 0 solid var(--line);
+    border-width: 0 0 var(--thin) var(--thin);
+    border-bottom-left-radius: var(--turn);
+  }
+
+  .link[data-ours] .link__join::before {
+    border-bottom-style: dashed;
+  }
+
+  .link:not(:last-child)::after {
+    top: 0;
+    bottom: 0;
+  }
+
+  .link__line {
+    grid-area: 1 / 2;
+    padding: 0.6em 0 0.36em 0.1em;
+  }
+
+  .link__why {
+    grid-area: 2 / 2;
+    padding-left: 0.1em;
+  }
+
+  .link__why > .link__by {
+    padding-block: 0.2em 0.6em;
+  }
+
+  .link__title {
+    grid-area: 3 / 2;
+  }
+
+  .link__body {
+    grid-area: 4 / 2;
+  }
+}
+
+/* ---- Under a pointer ---- */
+
+.link[data-at]:not([data-open])::before {
+  border-color: var(--tone);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :where(html:not([data-still])) .link:not([data-open]):has(button:hover)::before {
+    border-color: var(--tone);
+    background: color-mix(in oklab, var(--tone) 9%, var(--panel));
+  }
+
+  :where(html:not([data-still])) .link:not([data-open]):has(button:hover) .link__word {
+    color: var(--ink);
+  }
+
+  :where(html:not([data-still])) .links .link__go a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* What a key opens is there at once. */
+html[data-keys] :is(.links__home, .link),
+html[data-keys] .link :is(.link__why, .link__body, .link__word, .link__join),
+html[data-keys] .link::after,
+html[data-keys] .link__join::before,
+html[data-keys] .links__quoted > p,
+html[data-keys] .lit {
+  transition: none;
+}

@@ -193,6 +193,11 @@ html[data-phone] .wayback__to {
   display: inline;
 }
 
+/* The menu opens over the notes, where they are out. */
+html[data-phone] .topbar:has(.topbar-menu) {
+  z-index: 23;
+}
+
 /* The menu's rows. */
 html[data-phone] .topbar-menu {
   max-height: calc(100dvh - 6rem);
@@ -543,11 +548,11 @@ html[data-sideways]:has(:is(.read, .opened) > .pane) .read__where .where__name {
 }
 
 /* ---- Hit areas: the mark keeps its size, the finger has 44px ---- */
-html[data-touch] :is(.dock__more, .compare__more a, .pane .textlink) {
+html[data-touch] :is(.compare__more a, .pane .textlink, .link__go a, .cite-these a) {
   position: relative;
 }
 
-html[data-touch] :is(.dock__more, .compare__more a, .pane .textlink)::after {
+html[data-touch] :is(.compare__more a, .pane .textlink, .link__go a, .cite-these a)::after {
   content: "";
   position: absolute;
   inset: 50% 0 auto;
@@ -555,6 +560,12 @@ html[data-touch] :is(.dock__more, .compare__more a, .pane .textlink)::after {
   transform: translateY(-50%);
 }
 
-html[data-touch] .lg__card {
+html[data-touch] .link__title button {
   min-height: 2.75rem;
+}
+
+/* Page numbers side by side after a line of the map ("pp. 17, 34"). */
+html[data-touch] .map .folio a {
+  margin-inline: -0.4em;
+  padding: 0.9em 0.4em;
 }

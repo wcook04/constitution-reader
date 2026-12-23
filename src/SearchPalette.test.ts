@@ -47,6 +47,10 @@ describe("the order of the results", () => {
     expect(order("politics")).toEqual([["1"], []]);
     expect(order("whistleb")).toEqual([["3"], ["2"]]);
   });
+  it("takes three letters for a whole word", () => {
+    expect(order("pol")).toEqual([[], []]);
+    expect(order("poli")).toEqual([["1"], []]);
+  });
   it("puts a passage first when the words are another name for it", () => {
     expect(order("informing outsiders")).toEqual([["3"], []]);
   });

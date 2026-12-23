@@ -5,25 +5,26 @@
 
 import type { Area } from "../api";
 import { useCorpus } from "../corpus";
-import { useTall, useTouch } from "../phone";
+import { useRoomy, useTall, useTouch } from "../phone";
 import { OutGlyph } from "../read/glyphs";
 import { href, toArea } from "../router";
-import { CHANGES } from "../words";
+import { CHANGES, thousands } from "../words";
 import { useFit } from "./fit";
 import "./map.css";
 
-/** An area with this many changes or fewer says what each one is. */
-const FEW = 3;
+/** An area with this many changes or fewer says what each one is: more of them where there is height to spare. */
+const FEW = { one: 2, roomy: 3 };
 
 export function Changes() {
-  const { areas, manifest, source } = useCorpus();
+  const { areas, manifest: { counts }, source, editions } = useCorpus();
   const box = useFit({ tall: useTall() });
+  const about = (words: number) => thousands(Math.round(words / 1000) * 1000);
   return (
     <div className="map" data-level="changes">
       <header className="map__top">
         <h1>{CHANGES.title}</h1>
-        <p>{CHANGES.lede(manifest.counts.changes)} {useTouch() ? CHANGES.closerTouch : CHANGES.closer}</p>
-        <p>{CHANGES.caution} <a className="out" href={source.changes} target="_blank" rel="noopener">{CHANGES.list}<OutGlyph /></a></p>
+        <p>{CHANGES.lede(about(counts.words_in_january), about(editions.full.words))} <a className="out" href={source.changes} target="_blank" rel="noopener">{CHANGES.list}<OutGlyph /></a></p>
+        <p>{useTouch() ? CHANGES.closerTouch(counts.changes) : CHANGES.closer(counts.changes)}</p>
       </header>
       <div ref={box} className="changes">
         {areas.map((area) => <Panel key={area.id} area={area} />)}
@@ -37,7 +38,7 @@ function Panel({ area }: { area: Area }) {
   const { says, key, then, rows } = area.changed;
   const [before, after] = says.split(key);
   const [main, ...others] = rows;
-  const few = rows.length <= FEW;
+  const few = rows.length <= (useRoomy() ? FEW.roomy : FEW.one);
   const link = ([passage, nth]: Area["changed"]["rows"][number], card = true) => ({
     href: href({ view: "map", topic: passages[passage].topic_ids[0], sentence: `s${passage}`, pane: "january", ask: nth ? nth + 1 : undefined }),
     "data-change-tip": card ? `${passage}.${nth}` : undefined,

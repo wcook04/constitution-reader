@@ -240,8 +240,8 @@ html[data-going="scheme"]::view-transition-new(root) {
   }
 }
 
-/* The four sizes of a view, for every tab of the pane: main text, rows and quotations, side text, and
-   labels. They grow with the pane, so a wide pane gets large type across its whole width instead of a
+/* The sizes of a view, for every tab of the pane: main text, rows and quotations, side text, linked points,
+   and labels. They grow with the pane, so a wide pane gets large type across its whole width instead of a
    narrow column beside a blank strip, and they follow the pane's width only: they never change from
    one sentence to the next. Main text runs from 18px on a phone to about 26px in a 900px pane and 29px
    at 1070px. Nothing is under 16px. They are in pixels because the root size itself grows on wide
@@ -252,5 +252,6 @@ html[data-going="scheme"]::view-transition-new(root) {
   --fs-main: clamp(18px, 10px + 1.83cqi, 30px);
   --fs-row: max(18px, calc(var(--fs-main) * 0.86));
   --fs-side: max(18px, calc(var(--fs-main) * 0.8), 2.35cqi);
+  --fs-links: max(16px, calc(var(--fs-main) * 0.74));
   --fs-label: max(16px, calc(var(--fs-main) * 0.64));
 }
