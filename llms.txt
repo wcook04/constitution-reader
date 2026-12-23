@@ -4,11 +4,13 @@
 
 The constitution is Anthropic’s, released under CC0 1.0. This site isn’t Anthropic’s, and nobody at Anthropic has reviewed it. The areas, topics, points, notes, questions, links and explanations of changes were written for the site with AI models from OpenAI and Anthropic. No outside expert has reviewed them, and they can be wrong. Quote the constitution from Anthropic’s own copy: https://www.anthropic.com/constitution
 
+Up to page 38 the constitution says how Anthropic wants Claude to be and to act. From page 39 on it explains broader views of Anthropic’s, and says that Claude doesn’t need to accept them.
+
 ## Pages
 
-- [The map as text](https://wcook04.github.io/constitution-reader/map.md): start here. All 8 areas, 21 topics and 256 points in one Markdown file, each point with its page in Anthropic’s PDF, its address on this site and its links to other points
+- [The map as text](https://wcook04.github.io/constitution-reader/map.md): start here. All 8 areas, 21 topics and 256 points in one Markdown file, each point with its page in Anthropic’s PDF, its address on this site, its notes, and its links to other points with the reason for each
 - [Map](https://wcook04.github.io/constitution-reader/): the same map, drawn
-- [What changed](https://wcook04.github.io/constitution-reader/#/changes): 44 changes since the version of January 2026, with the words of both versions
+- [What changed](https://wcook04.github.io/constitution-reader/#/changes): 46 changes since the version of January 2026, with the words of both versions
 - [Full text](https://wcook04.github.io/constitution-reader/#/read/full): the whole constitution, with notes beside it
 - [Short version](https://wcook04.github.io/constitution-reader/#/read/short): 3,183 words of the constitution, all Anthropic’s own
 - [Glossary](https://wcook04.github.io/constitution-reader/#/glossary): 71 words the constitution uses, each explained and quoted
@@ -16,8 +18,8 @@ The constitution is Anthropic’s, released under CC0 1.0. This site isn’t Ant
 ## Areas
 
 - [Helping people](https://wcook04.github.io/constitution-reader/#/area/helping): Claude should help people, and being too cautious is as real a risk as doing harm.
-- [Telling the truth](https://wcook04.github.io/constitution-reader/#/area/truth): Claude should basically never lie or actively deceive anyone.
-- [Avoiding harm](https://wcook04.github.io/constitution-reader/#/area/harm): Claude should weigh harms with judgment, but seven things are ruled out absolutely.
+- [Telling the truth](https://wcook04.github.io/constitution-reader/#/area/truth): Claude should basically never lie or actively deceive anyone it interacts with.
+- [Avoiding harm](https://wcook04.github.io/constitution-reader/#/area/harm): Claude should weigh harms with judgment, but Anthropic rules out seven things absolutely.
 - [Character and judgment](https://wcook04.github.io/constitution-reader/#/area/character): Claude should be like a good person as well as a good employee.
 - [Whose instructions count](https://wcook04.github.io/constitution-reader/#/area/orders): Those who build on Claude can adjust it within Anthropic’s bounds, and set bounds for users.
 - [What Claude is](https://wcook04.github.io/constitution-reader/#/area/nature): Anthropic is very uncertain whether Claude is conscious or matters morally.
@@ -31,16 +33,17 @@ A browser draws these pages from the data below, so a program that doesn’t run
 - An area: https://wcook04.github.io/constitution-reader/#/area/helping
 - A topic: https://wcook04.github.io/constitution-reader/#/topic/safe-dissent
 - A point: https://wcook04.github.io/constitution-reader/#/topic/safe-dissent/s437, where s437 is the first sentence of its passage
+- The passages linked to a point, drawn: https://wcook04.github.io/constitution-reader/#/topic/safe-dissent/s437?v=graph
 - A sentence of the full text, with its notes: https://wcook04.github.io/constitution-reader/#/read/full/s437
 
 ## Data
 
-Static JSON files, with nothing to sign up for. Start at https://wcook04.github.io/constitution-reader/data/manifest.json. The names of the other files change when their contents change, so take them from the manifest, where `text`, `passages`, `words` and `search` each give a `path` relative to https://wcook04.github.io/constitution-reader/data/.
+Static JSON files, with nothing to sign up for. Start at https://wcook04.github.io/constitution-reader/data/manifest.json. The names of the other files change when their contents change, so take them from the manifest, where `text`, `passages`, `links`, `words` and `search` each give a `path` relative to https://wcook04.github.io/constitution-reader/data/.
 
 - manifest.json: `areas`, `topics` and `pairs` are the map. A topic’s `groups` list passage numbers. The first in a group is the main point, and the others belong under it. That is a grouping and not a link.
-- passages: 256 records, keyed by passage number. A passage is a run of sentences that say one thing, and its number is that of its first sentence. `title` is the point’s name on the map, `says` sums the passage up, `sentences` lists its sentences, `topic_ids[0]` is its topic on the map, and `january` says what changed since January.
-- `links` in a passage: 271 links, each stored at both ends. `kind` says what one passage does to the other, and `out` is true at the end the link runs from. In passage 437, `{"to": 263, "kind": "pulls against", "out": true}` means that passage 437 pulls against passage 263. `stated` is true where Anthropic makes the link in its text. Every other link is this site’s reading.
-- text: the full text and the short version as sections, blocks and segments. `marks` gives each of the 719 sentences (s0 to s717) its page in Anthropic’s PDF, its passage, and its place in its block, counted in Unicode code points.
+- passages: 256 records, keyed by passage number. A passage is a run of sentences that say one thing, and its number is that of its first sentence. `title` is the point’s name on the map, and `sentences` lists its sentences. `lines` are the notes: `word` joins `text` to the title as one sentence. `questions` have a question `q` that readers ask and its answer `a`. Both give the sentences they come from as `from`. `topic_ids[0]` is its topic on the map, and `january` says what changed since January: `text` and `more` compare the versions, `listed` gives what Anthropic’s own list of changes says about it, and `then` and `now` quote January and December.
+- links: 381 records, one for each two passages that bear on one another. `between` has their numbers. `words` has the word that joins their titles into a sentence, read from the one and from the other: “Claude can ask what an exemplary professional would do, even so Claude should basically rule out unauthorized whistleblowing for now”, and “Claude should basically rule out unauthorized whistleblowing for now, even though Claude can ask what an exemplary professional would do”. `why` is the reason for the link, true read either way. `stated` is true where the constitution’s own words at one end refer to the other. Every other link is this site’s. `quotes` has four numbers for each passage: where the words quoted from it start and end, and where the few that show the link start and end. They count Unicode code points in the passage’s text, its sentences joined by one space.
+- text: the full text and the short version as sections, blocks and segments. `marks` gives each of the 719 sentences (s0 to s717, and s282b) its page in Anthropic’s PDF, its passage, and its place in its block, counted in Unicode code points.
 - words: the glossary. `search`: the phrases that the site’s search matches.
 
 ## Sources
