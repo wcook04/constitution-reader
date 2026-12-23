@@ -1312,16 +1312,9 @@ html[data-keys] .tabs__tab:focus-visible {
 }
 
 .linked > li::before {
-  content: "";
   position: absolute;
-  top: calc(0.675em - 0.168em);
-  left: calc(0.45rem - 0.168em);
-  width: 0.336em;
-  height: 0.336em;
-  border-radius: 50%;
-  background: var(--tone);
-  outline: 0.075em solid var(--tone);
-  outline-offset: 0.065em;
+  top: 0.675em;
+  left: 0.45rem;
 }
 
 /* The word that joins a line, or a linked point, to the passage's name. */

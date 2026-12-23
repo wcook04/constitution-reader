@@ -17,7 +17,7 @@ import { useCorpus } from "../corpus";
 import { Glossed, useGloss } from "../glossary/gloss";
 import { LinkGraph, type LinkGraphProps } from "../graph/LinkGraph";
 import { openLink } from "../graph/links";
-import { focusByKeys, moveFocus, nextTab, usingKeys } from "../keys";
+import { focusByKeys, moveFocus, nextTab, tooSoon, usingKeys } from "../keys";
 import { useNarrow, usePhone, useSideways } from "../phone";
 import { href, PANES, TO_CHANGES, type PaneView } from "../router";
 import { useThumb } from "../thumb";
@@ -286,6 +286,7 @@ export function Tabs({ shown, has, names = TAB, disabled = false, onView }: { sh
       const next = open[nextTab(event.key, open.indexOf(shown), open.length) ?? -1];
       if (!next || disabled) return;
       event.preventDefault();
+      if (tooSoon(event)) return;
       if (next !== shown) onView(next);
       event.currentTarget.querySelector<HTMLElement>(`[data-tab="${next}"]`)?.focus({ preventScroll: true });
     }}>

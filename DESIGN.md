@@ -93,14 +93,15 @@ The tour is six steps on the real pages, from an area to a sentence of the full 
 - Amber marks what the reader has chosen, and nothing else is amber. Blue marks a link that crosses between the short version and the full text.
 - The serif is for Anthropic’s words, for headings, and for the lines of the map that are read as sentences. The sans is for names, notes and controls.
 - Text a reader needs is at least 13 px and has a contrast of at least 4.5:1, by day and at night.
-- A name or a question that needs a second line has lines of about the same length, so that no word stands alone.
+- A name or a question that needs a second line has lines of about the same length, so that no word stands alone. A mark drawn before the words stands outside their box, or Safari doesn’t even out the lines.
+- A dot with a ring round it is a passage linked to the one that is shown. The ring is the dot’s border, for Safari gives a round outline corners, and its sizes are whole pixels, for a small circle of any other size comes out oval.
 - `src/styles/tokens.css` has the values. The colors of the areas come with the data.
 
 ## Links, keys and movement
 
 - Pointing at something explains it. Pressing it opens it. Escape closes what was opened last, and then goes up a level.
 - A link inside the site leaves a “Back to” button in the top bar. It returns to the page and the height where the link was pressed.
-- `←` and `→` go to the previous or next point of the map or passage of the text, `1` to `3` change the tab, `/` opens the search and `?` starts the tour. A switch in About this site turns the single keys off.
+- `←` and `→` go to the previous or next point of the map or passage of the text, `1` to `3` change the tab, `/` opens the search and `?` starts the tour. A switch in About this site turns the single keys off. A key held down takes a step every 110 ms, so that each passage can be seen on the way, and because Safari refuses more than a hundred changes of address in ten seconds (`tooSoon` in `src/keys.ts`).
 - What the reader has reached with the keyboard has an outline. For a passage of the text the outline is round the bar beside it, because one round every line makes the words hard to read.
 - One turn of the mouse wheel over an area or a topic opens it, and one the other way goes back. It does this only where the page itself has nothing to scroll, and never over words or a drawing that scroll: there the wheel only scrolls, even once it has reached their end.
 - From one level of the map to the next, what stands on both moves to its new place in 560 ms: each area, its name, the topics and every dot. A dot is the same point on every level, so it goes to the sentence it stands for, and the sentence comes after it (`map/flight.ts`, `map/arrive.ts`).
@@ -120,7 +121,7 @@ In a narrow window Anthropic’s words and the notes come up over the foot of th
 ## Before a change is published
 
 1. Run `npm test` and `npm run build`.
-2. Look at the map, every area, one topic, one graph, the full text and “What changed” at 1440 × 790, 1920 × 953 and 2560 × 1313, and on a phone at 390 × 844. Do it by day and at night. If a movement changed, film it and look at single frames: no words over other words, no dot outside its panel, no empty panel.
+2. Look at the map, every area, one topic, one graph, the full text and “What changed” at 1440 × 790, 1920 × 953 and 2560 × 1313, and on a phone at 390 × 844. Do it by day and at night, in Chrome and in Safari. If a movement changed, film it and look at single frames: no words over other words, no dot outside its panel, no empty panel.
 3. No word may be cut off, overlap another or run out of its panel, and each level of the map must fit in the three larger windows without scrolling.
 4. Press what you changed, then go back by the button, by Escape and by the browser’s Back.
 5. If the map looks different, take the pictures again with `scripts/pictures.mjs`.

@@ -99,6 +99,18 @@ export function acts(event: KeyboardEvent): boolean {
   return keyActs(event.key, { on, held: onControl(event.target) });
 }
 
+/** The shortest time between two steps of a key held down, in milliseconds. A reader can then see what each step
+    came to, and the address changes less than a hundred times in ten seconds, which is all that Safari allows. */
+const STEP = 110;
+let stepped = -STEP;
+
+/** Whether a key held down has repeated too soon to take its next step. */
+export function tooSoon({ repeat, timeStamp }: Pick<KeyboardEvent, "repeat" | "timeStamp">): boolean {
+  if (repeat && timeStamp - stepped < STEP) return true;
+  stepped = timeStamp;
+  return false;
+}
+
 /** Move the focus without scrolling and without changing how it is said to have arrived. */
 export function moveFocus(el: HTMLElement): void {
   const was = byKeys;

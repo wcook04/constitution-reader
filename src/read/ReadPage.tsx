@@ -24,7 +24,7 @@ import { useCorpus } from "../corpus";
 import { useGlossary } from "../glossary/gloss";
 import { heightOf, mark, unmark } from "../graph/inText";
 import { wordsOf } from "../graph/quoting";
-import { acts, focusByKeys, moveFocus } from "../keys";
+import { acts, focusByKeys, moveFocus, tooSoon } from "../keys";
 import { lostIn } from "../lost";
 import { LostLine } from "../LostLine";
 import { navigate, PANES, type PaneView, type Route } from "../router";
@@ -530,9 +530,11 @@ export function ReadPage({ route }: { route: ReadRoute }) {
       if (!acts(event)) return;
       const away = route.pane === "graph" && !!route.claim;
       const onSentence = !!(event.target as HTMLElement).dataset?.s;
-      if (event.key === "ArrowRight" || event.key === "j" || (onSentence && event.key === "ArrowDown")) step(1);
-      else if (event.key === "ArrowLeft" || event.key === "k" || (onSentence && event.key === "ArrowUp")) step(-1);
-      else if (event.key === "Escape") {
+      const on = event.key === "ArrowRight" || event.key === "j" || (onSentence && event.key === "ArrowDown");
+      const back = event.key === "ArrowLeft" || event.key === "k" || (onSentence && event.key === "ArrowUp");
+      if (on || back) {
+        if (!tooSoon(event)) step(on ? 1 : -1);
+      } else if (event.key === "Escape") {
         // One thing at a time: a definition, the contents drawer, the linked passage, then the answer opened in the
         // pane, then the pane itself if the keyboard is in it, then the selection.
         if (document.querySelector(".term-tip")) return;
@@ -555,7 +557,7 @@ export function ReadPage({ route }: { route: ReadRoute }) {
         else return;
       } else if (event.key >= "1" && event.key <= String(PANES.length)) {
         setView(PANES[Number(event.key) - 1]);
-      } else if (event.key === "e") {
+      } else if (event.key === "e" && !event.repeat) {
         crossing.current = other;
         navigate({ view: "read", edition: other, sentence: place.peer ?? undefined, pane: place.peer ? route.pane : "notes" });
       } else return;

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { keyActs, nextTab, singleKeys } from "./keys";
+import { keyActs, nextTab, singleKeys, tooSoon } from "./keys";
 
 describe("whether a key acts on the page", () => {
   it("lets every key act on the essay itself", () => {
@@ -52,5 +52,24 @@ describe("a row of tabs", () => {
     expect(nextTab("ArrowDown", 0, 5)).toBeUndefined();
     expect(nextTab("e", 0, 5)).toBeUndefined();
     expect(nextTab("ArrowRight", -1, 0)).toBeUndefined();
+  });
+});
+
+describe("a key held down", () => {
+  /** The steps taken in ten seconds by a key that repeats every so many milliseconds. */
+  const steps = (every: number, from: number) => {
+    let taken = tooSoon({ repeat: false, timeStamp: from }) ? 0 : 1;
+    for (let at = from + 400; at < from + 10_000; at += every) if (!tooSoon({ repeat: true, timeStamp: at })) taken += 1;
+    return taken;
+  };
+  it("steps at a pace that can be followed, and less than a hundred times in ten seconds", () => {
+    for (const [n, every] of [90, 33, 30, 15].entries()) {
+      const taken = steps(every, 20_000 * n);
+      expect(taken).toBeGreaterThan(50);
+      expect(taken).toBeLessThan(100);
+    }
+  });
+  it("answers every press of its own, however quick", () => {
+    for (let at = 90_000; at < 90_500; at += 20) expect(tooSoon({ repeat: false, timeStamp: at })).toBe(false);
   });
 });

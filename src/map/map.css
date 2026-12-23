@@ -851,19 +851,18 @@ html:is([data-view="map"], [data-view="changes"]) body {
   min-width: 0;
 }
 
-.ring::before {
-  content: "";
-  width: 0.336em;
-  height: 0.336em;
-  border-radius: 50%;
-  background: var(--tone);
-  outline: 0.075em solid var(--tone);
-  outline-offset: 0.065em;
-}
-
+/* A smaller dot, drawn as the others are (base.css). */
 .point[data-ringed]:not([data-main])::before {
-  outline: calc(0.075 * var(--u)) solid var(--tone);
-  outline-offset: calc(0.1 * var(--u));
+  --dot: round(0.25 * var(--u), 1px);
+  --gap: round(0.1 * var(--u), 1px);
+  --line: calc(0.075 * var(--u));
+  box-sizing: content-box;
+  width: var(--dot);
+  height: var(--dot);
+  margin: calc(-0.5 * var(--dot) - var(--gap) - var(--line));
+  padding: var(--gap);
+  border: var(--line) solid var(--tone);
+  background-clip: content-box;
 }
 
 /* The area's other topics, under a line. */
@@ -1078,7 +1077,7 @@ html:is([data-view="map"], [data-view="changes"]) body {
 .linked > [data-at]::before,
 .ring:focus-visible::before,
 .point[data-at]:not([data-main])::before {
-  outline-color: var(--ink);
+  border-color: var(--ink);
 }
 
 .map .linked [data-at] a {

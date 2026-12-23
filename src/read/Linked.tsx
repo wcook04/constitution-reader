@@ -26,9 +26,12 @@ export function Linked({ passage, to, at, onPoint, reasons }: LinkedProps) {
         const [topic] = node.topic_ids;
         return (
           <li key={node.id} data-tone={topic} data-at={at === node.id ? "" : undefined}>
-            <span className="goes-on">{link.word}</span>{" "}
-            <a href={to(node)} onPointerEnter={() => onPoint?.({ topic, point: node.id })}
-              onFocus={(event) => event.target.matches(":focus-visible") && onPoint?.({ topic, point: node.id }, true)}>{inSentence(node.title)}</a>
+            {/* A box of their own, or Safari doesn't even out the lines: the ring is drawn before them. */}
+            <div>
+              <span className="goes-on">{link.word}</span>{" "}
+              <a href={to(node)} onPointerEnter={() => onPoint?.({ topic, point: node.id })}
+                onFocus={(event) => event.target.matches(":focus-visible") && onPoint?.({ topic, point: node.id }, true)}>{inSentence(node.title)}</a>
+            </div>
             {reasons && <p>{link.why}</p>}
           </li>
         );

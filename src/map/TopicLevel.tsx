@@ -17,10 +17,10 @@
 import { useEffect, useMemo, useRef, type CSSProperties } from "react";
 import type { Area, PassageLink } from "../api";
 import { useCorpus } from "../corpus";
-import { acts, focusByKeys, moveFocus } from "../keys";
+import { acts, focusByKeys, moveFocus, tooSoon } from "../keys";
 import { useNarrow, usePhone, useTall } from "../phone";
 import { pagesMark } from "../read/where";
-import { navigate, PANES, toArea, toTopic, type PaneView } from "../router";
+import { navigate, PANES, toArea, toTopic } from "../router";
 import { useEscape } from "../rows/place";
 import { useThumb } from "../thumb";
 import { useLayer } from "../way/layers";
@@ -56,7 +56,9 @@ export function TopicLevel({ area, id, route }: { area: Area; id: string; route:
   const tall = useTall();
   const chosen = route.sentence ? Number(route.sentence.slice(1)) : narrow ? null : order[0];
   const passage = chosen === null ? null : corpus.passages[chosen];
-  const choose = (point: number, view: PaneView = route.pane) => navigate({ view: "map", topic: id, sentence: `s${point}`, pane: view });
+
+  /** The points that the keys step through and the tabs opened are one entry of the browser's history, as in the text: Back leaves them together. */
+  const inPlace = { replace: !!route.sentence };
 
   const small = usePhone();
   const up = useUp(toArea(area.id));
@@ -72,11 +74,12 @@ export function TopicLevel({ area, id, route }: { area: Area; id: string; route:
     // On one of the points the arrows go from point to point, though it is a link.
     if (!acts(event) && !(here && focusByKeys() && event.key.startsWith("Arrow"))) return;
     const tab = PANES[Number(event.key) - 1];
-    if (tab && passage) return navigate({ view: "map", topic: id, sentence: `s${chosen}`, pane: tab }, { replace: true });
+    if (tab && passage) return navigate({ view: "map", topic: id, sentence: `s${chosen}`, pane: tab }, inPlace);
     const next = order[(chosen === null ? -1 : order.indexOf(chosen)) + (STEP[event.key] ?? 0)];
     if (!STEP[event.key] || next === undefined) return;
     event.preventDefault();
-    choose(next);
+    if (tooSoon(event)) return;
+    navigate({ view: "map", topic: id, sentence: `s${next}`, pane: route.pane }, inPlace);
     if (here) requestAnimationFrame(() => {
       const link = document.querySelector<HTMLElement>(`.points a[aria-current="true"]`);
       if (link) moveFocus(link);
@@ -173,7 +176,7 @@ export function TopicLevel({ area, id, route }: { area: Area; id: string; route:
           </nav>
         </div>
         {passage && <PointPane passage={passage} view={route.pane} claim={route.claim ?? null} ask={route.ask ?? null} at={hand?.point} onPoint={nearTo} onClose={close}
-          onView={(view, ask) => navigate({ view: "map", topic: id, sentence: `s${chosen}`, pane: view, ask })}
+          onView={(view, ask) => navigate({ view: "map", topic: id, sentence: `s${chosen}`, pane: view, ask }, inPlace)}
           onClaim={(claim) => navigate({ view: "map", topic: id, sentence: `s${chosen}`, pane: "graph", claim: claim ?? undefined }, { replace: true })} />}
       </section>
       <Others open={area} row="bottom" after={after} />

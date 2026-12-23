@@ -187,6 +187,25 @@ button {
   text-align: center;
 }
 
+/* ---- A dot with a ring round it: a passage linked to the one that is shown, on the map (map/TopicLevel.tsx)
+   and in the list under the notes (read/Linked.tsx). The ring is the dot's border, for Safari gives a round
+   outline corners. The sizes are whole pixels, for a small circle of any other size comes out oval. ---- */
+.ring::before,
+.linked > li::before {
+  --dot: round(0.336em, 1px);
+  --gap: round(0.065em, 1px);
+  --line: 0.075em;
+  content: "";
+  box-sizing: content-box;
+  width: var(--dot);
+  height: var(--dot);
+  margin: calc(-0.5 * var(--dot) - var(--gap) - var(--line));
+  padding: var(--gap);
+  border: var(--line) solid var(--tone);
+  border-radius: 50%;
+  background: var(--tone) content-box;
+}
+
 /* ---- One page into the next, and day into night (theme.ts, `dissolve`) ---- */
 
 /* What comes can be pressed while it comes. */
