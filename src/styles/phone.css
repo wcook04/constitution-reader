@@ -318,11 +318,6 @@ html[data-phone] .pane__bar .textlink:not(.pane__place) {
   min-height: var(--tap);
 }
 
-html[data-phone] .pane .ask .ask__q,
-html[data-phone] .pane .context .ask .ask__q {
-  min-height: var(--tap);
-}
-
 /* Contents: over the bar, with its own head. */
 html[data-phone] .contents {
   inset: 0 auto 0 0;

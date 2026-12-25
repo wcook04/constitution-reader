@@ -10,7 +10,7 @@
 
 - [The map](https://wcook04.github.io/constitution-reader/) sorts the constitution into 8 areas, 21 topics and 256 points. When you point at a topic or a point, the points linked to it stay bright and the rest fade.
 - [The short version](https://wcook04.github.io/constitution-reader/#/read/short) is 3,183 words long. Every line in it is a sentence of Anthropic’s, with an ellipsis where words are dropped.
-- [The full text](https://wcook04.github.io/constitution-reader/#/read/full) is the whole constitution. Select a passage to see the passages linked to it and, where there are any, notes on it, questions it answers and what the January version said. You can copy the words with their page and a link.
+- [The full text](https://wcook04.github.io/constitution-reader/#/read/full) is the whole constitution. Select a passage for notes on what it doesn’t say itself, such as what a phrase covers or a limit given in another section, for the passages linked to it and, where it changed, for what the January version said. You can copy the words with their page and a link.
 - [The graph](https://wcook04.github.io/constitution-reader/#/topic/safe-dissent/s437?v=graph) of a passage draws the passages linked to it. Press one of them to read why it is linked, with the words in both passages that show it.
 - [What changed](https://wcook04.github.io/constitution-reader/#/changes) describes 46 changes since the version of January 2026, with the words of both versions.
 - [The glossary](https://wcook04.github.io/constitution-reader/#/glossary) explains 71 words that the constitution uses.
@@ -21,7 +21,7 @@ The search on every page takes words, or a question such as “can Claude lie to
 
 Anthropic wrote the constitution and released it under a Creative Commons CC0 1.0 license, so anyone can use it. Its text is printed here unchanged. If you quote it, please quote from [Anthropic’s own copy](https://www.anthropic.com/constitution).
 
-This site isn’t Anthropic’s, and nobody at Anthropic has reviewed it. AI models from OpenAI and Anthropic drafted the notes, the links between passages and the list of changes. Claude, the AI that the constitution is about, then rewrote the notes and the links, and compared each with the sentences it comes from. It also wrote the map’s lines and picked the lines of the short version. No outside expert has reviewed any of it, and a line or a note can be wrong. If you find a mistake, please [report it](https://github.com/wcook04/constitution-reader/issues). Anthropic takes feedback on the constitution itself through [its own form](https://claude.com/form/claudes-constitution-feedback).
+This site isn’t Anthropic’s, and nobody at Anthropic has reviewed it. AI models from OpenAI and Anthropic drafted the links between passages and the list of changes. Claude, the AI that the constitution is about, then rewrote the links, wrote the notes, and compared each with the sentences it comes from. It also wrote the map’s lines and picked the lines of the short version. No outside expert has reviewed any of it, and a line or a note can be wrong. If you find a mistake, please [report it](https://github.com/wcook04/constitution-reader/issues). Anthropic takes feedback on the constitution itself through [its own form](https://claude.com/form/claudes-constitution-feedback).
 
 [Will Cook](https://wcook04.github.io/) made the site. Its interface is built on the code of his [Frontier Essay Reader](https://github.com/wcook04/frontier-essay-reader), a site that explains two essays on AI sentence by sentence.
 

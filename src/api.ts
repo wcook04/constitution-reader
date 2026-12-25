@@ -198,19 +198,17 @@ export interface PassageLink {
   there: Quotation;
 }
 
-/** A line of the notes. `word` joins it to the passage's name ("because", "but"), so that the name, the word and
-    the line read as one sentence. */
-export interface NoteLine {
-  word: string;
+/** One thing about a passage that its own words don't say. */
+export interface Note {
+  /** What it is about. */
+  h: string;
   text: string;
-  /** The sentences it comes from. */
+  /** The sentences of the constitution it comes from. */
   from: string[];
-}
-
-export interface Question {
-  q: string;
-  a: string;
-  from: string[];
+  /** The first and last page of the January version it comes from. */
+  january?: [number, number];
+  /** A published source outside the constitution. */
+  web?: { name: string; url: string };
 }
 
 /** Sentences of one section of either version, with "…" where some between them are not quoted. */
@@ -237,10 +235,8 @@ export interface Notes {
   section: string;
   sentences: string[];
   topic_ids: string[];
-  /** What its name doesn't say, at most three. */
-  lines: NoteLine[];
-  /** At most two. */
-  questions: Question[];
+  /** At most three. */
+  notes: Note[];
   /** Some of its own words, shown under it on the map where its topic has only a few points. */
   quote?: string;
   /** The sentence it runs on from, where it begins inside a list ("More generally, we will:"). */

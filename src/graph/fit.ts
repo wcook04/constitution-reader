@@ -81,10 +81,10 @@ function place({ round, beside, gap, level, home, links }: Measured, cut: Cut, o
   const inside = Math.max(tall, room) - round;
   return { tall, home: beside ? clear(first) : first, top, end: top + row };
 
-  /** Beside a single link the first card is as tall as the linked one. Beside several it ends clear of their
+  /** Beside a single link the first card, where it has words, is as tall as the linked one. Beside several it ends clear of their
       lines: one that would meet its lower edge leaves its side instead. */
   function clear(end: number): number {
-    if (links.length === 1) return inside;
+    if (links.length === 1) return home.words.whole ? inside : end;
     let at = 0;
     links.forEach((_, index) => {
       const start = index > open ? inside - total(closed.slice(index)) + gap : at;

@@ -930,16 +930,6 @@ html[data-keys] .tabs__tab:focus-visible {
   line-height: 1.5;
 }
 
-@container (min-width: 30rem) {
-  .context .ask__q {
-    padding-block: 0.62rem;
-  }
-
-  .context .ask__a {
-    line-height: 1.55;
-  }
-}
-
 .view--empty {
   color: var(--ink-2);
 }
@@ -961,39 +951,7 @@ html[data-keys] .tabs__tab:focus-visible {
   text-decoration-color: currentColor;
 }
 
-/* The passage's name, in this site's words. */
-.context__title {
-  margin: 0 0 0.8rem;
-  font-size: var(--fs-main);
-  font-weight: 600;
-  line-height: 1.28;
-  text-wrap: balance;
-}
-
-/* The whole passage a line was cut from, in Anthropic's words, with the line's own words bright. */
-.whole {
-  margin: 0;
-}
-
-.whole .quote {
-  max-inline-size: var(--line);
-  border-left-color: var(--rule-strong);
-  color: var(--ink-3);
-  font-size: var(--fs-row, 1.0625rem);
-  line-height: 1.5;
-}
-
-.whole mark {
-  background: none;
-  color: var(--ink);
-}
-
-.whole figcaption {
-  margin-top: 0.7rem;
-  padding-left: calc(0.8rem + 2px);
-  font-size: var(--fs-label, 1rem);
-}
-
+/* The way from a quotation to its place in the full text (the glossary). */
 .whole__open {
   color: var(--comparison);
   text-decoration: none;
@@ -1287,23 +1245,94 @@ html[data-keys] .tabs__tab:focus-visible {
   }
 }
 
-/* ---- The points linked to the passage (Linked.tsx), each with the ring it has on the map. The rings stand in
-   the column of the questions' plus marks, and the words begin where the questions do. ---- */
+/* ---- The notes (Pane.tsx, Context): each under a heading that says what it is about, then where it comes from.
+   Space alone parts them. ---- */
+.notes {
+  display: grid;
+  gap: calc(var(--fs-row) * 1.25);
+}
+
+.words + .notes {
+  margin-top: calc(var(--fs-row) * 1.1);
+  padding-top: calc(var(--fs-row) * 1.1);
+  border-top: 1px solid var(--rule);
+}
+
+.note__title {
+  margin: 0 0 0.3em;
+  font-size: var(--fs-row);
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.note p {
+  margin: 0;
+  font-size: var(--fs-row);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* The pages, the version or the publication that a note comes from. */
+.note__from {
+  color: var(--ink-2);
+  font-size: 0.86em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pane .note__from a {
+  color: inherit;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+}
+
+.note__from span span {
+  white-space: nowrap;
+}
+
+/* The links drawn under the notes, where a large window leaves room for them (Pane.tsx, `Context`). */
+.context[data-drawn] {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding-bottom: 0;
+}
+
+.context .dock {
+  margin: calc(var(--fs-row) * 1.35) calc(-1 * var(--pane-inset)) 0;
+  border-top: 1px solid var(--rule);
+}
+
+/* ---- The points linked to the passage that no note has cited (Linked.tsx), each with the ring it has on the map. ---- */
+.linked-to {
+  margin-top: calc(var(--fs-row) * 1.35);
+  padding-top: calc(var(--fs-row) * 1.1);
+  border-top: 1px solid var(--rule);
+}
+
+.context > .visually-hidden + .linked-to {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.linked-to__title {
+  margin: 0 0 0.6em;
+  color: var(--ink-2);
+  font-size: var(--fs-label, 1rem);
+  font-weight: 400;
+  line-height: 1.3;
+}
+
 .pane .linked {
   display: grid;
   gap: 0.5em;
-  margin: 1.15em 0 0;
-  padding: 1em 0 0;
-  border-top: 1px solid var(--rule);
+  margin: 0;
+  padding: 0;
   font-size: var(--fs-links);
   line-height: 1.35;
   list-style: none;
   text-wrap: balance;
-}
-
-.pane .asks + .linked {
-  margin-top: 0;
-  border-top: 0;
 }
 
 .linked > li {
@@ -1317,107 +1346,15 @@ html[data-keys] .tabs__tab:focus-visible {
   left: 0.45rem;
 }
 
-/* The word that joins a line, or a linked point, to the passage's name. */
-.goes-on {
-  color: var(--ink-2);
-}
-
 .pane .linked a {
   color: var(--ink);
   text-decoration: none;
-}
-
-/* Why it is linked. */
-.linked p {
-  margin: 0.25em 0 0.6em;
-  color: var(--ink-2);
-  line-height: 1.45;
-  text-wrap: pretty;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .pane .linked a:hover {
     color: var(--tone);
   }
-}
-
-/* Questions a reader would ask here: every question in view, one answer open. */
-.asks {
-  margin-top: var(--space-3);
-  border-bottom: 1px solid var(--rule);
-}
-
-.ask {
-  border-top: 1px solid var(--rule);
-}
-
-.ask__q {
-  display: grid;
-  grid-template-columns: 0.9rem minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 0 0.55rem;
-  width: 100%;
-  padding: 0.5rem 0.1rem;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: 1rem;
-  line-height: 1.35;
-  text-align: left;
-  cursor: pointer;
-  text-wrap: balance;
-}
-
-/* A plus that turns to a minus when the answer is open. */
-.ask__mark {
-  position: relative;
-  align-self: center;
-  width: 0.7rem;
-  height: 0.7rem;
-  color: var(--ink-3);
-}
-
-.ask__mark::before,
-.ask__mark::after {
-  content: "";
-  position: absolute;
-  inset: calc(50% - 0.75px) 0 auto 0;
-  height: 1.5px;
-  border-radius: 1px;
-  background: currentColor;
-  transition: transform var(--t-hover) var(--ease-out);
-}
-
-.ask__mark::after {
-  transform: rotate(90deg);
-}
-
-.ask[data-open] .ask__mark::after {
-  transform: rotate(0deg);
-}
-
-.ask__q:hover .ask__mark,
-.ask[data-open] .ask__mark {
-  color: var(--ink);
-}
-
-.ask__q:hover .ask__text {
-  text-decoration: underline;
-  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
-  text-underline-offset: 0.18em;
-}
-
-.ask[data-open] .ask__text {
-  font-weight: 600;
-}
-
-.ask__a {
-  padding: 0 0.1rem 0.75rem 1.55rem;
-  color: var(--ink);
-  font-size: 1rem;
-  line-height: 1.5;
-  text-wrap: pretty;
 }
 
 /* A defined term: a dotted rule under it, and its definition on the pointer or the keyboard. */
@@ -1516,45 +1453,8 @@ html[data-keys] .tabs__tab:focus-visible {
 
 /* Running text in the pane keeps to a comfortable line, whatever the pane's width: about 80 characters. */
 .pane .view p,
-.pane .view li,
-.pane .ask__a {
+.pane .view li {
   max-inline-size: var(--line);
-}
-
-/* What a passage says in short (Pane.tsx, Lines): each line goes on from the passage's name. */
-.lines {
-  display: grid;
-  gap: 0.42em;
-  margin: 0;
-  padding: 0;
-  font-size: var(--fs-row);
-  line-height: 1.45;
-  list-style: none;
-  text-wrap: pretty;
-}
-
-/* The pages an answer comes from. */
-.ask__pages {
-  color: var(--ink-2);
-  font-size: 0.86em;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.pane .ask__pages a {
-  color: inherit;
-  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
-}
-
-/* The type in Context grows with the pane (the sizes are in styles/base.css). */
-html .pane .context .ask__q,
-html .pane .context .ask__a {
-  font-size: var(--fs-row);
-}
-
-/* The question's own inset comes before its line. */
-html .pane .context .ask__a {
-  max-inline-size: calc(var(--line) + 1.55rem);
 }
 
 /* Beside the block: keep the contents open, or keep them shut (Contents.tsx, after the Library

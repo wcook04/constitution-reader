@@ -35,6 +35,8 @@ export interface LinkGraphProps {
   open: PassageLink;
   /** It stands in the full text beside the drawing. */
   inText?: boolean;
+  /** Under the notes the passage in hand has its name alone, and nothing is marked in the text. */
+  under?: boolean;
   /** Where a linked passage is read. */
   to(passage: Passage): string;
   onOpen(passage: number): void;
@@ -80,13 +82,13 @@ function Said({ words, page, places, on }: { words: Words; page: string; places:
   );
 }
 
-export function LinkGraph({ home, open, inText = false, to, onOpen, at, onPoint }: LinkGraphProps) {
+export function LinkGraph({ home, open, inText = false, under = false, to, onOpen, at, onPoint }: LinkGraphProps) {
   const corpus = useCorpus();
   const { full } = corpus.editions;
   const box = useRef<HTMLDivElement>(null);
   const page = (id: string) => pagesMark(corpus, id);
   const area = (passage: Passage) => corpus.topic(passage.topic_ids[0]).area;
-  const marked = useMarkInText(inText ? home.sentences[0] : null, open.here);
+  const marked = useMarkInText(inText && !under ? home.sentences[0] : null, open.here) || under;
 
   // Which link is open, and where its row stands then (fit.ts).
   const on = home.links.indexOf(open);

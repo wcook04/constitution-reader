@@ -56,14 +56,14 @@ export function AboutSheet({ onClose }: { onClose(): void }) {
         license, so anyone can use it. Will Cook made this site. It isn’t Anthropic’s, and nobody at Anthropic has reviewed it.
       </p>
       <p>
-        The rest was written for this site: the areas, topics and points on the map, the headings in the short version, the notes, the questions and answers, the {counts.links} links between passages, and the explanations of words and of changes since January. Where Anthropic makes a
+        The rest was written for this site: the areas, topics and points on the map, the headings in the short version, the notes, the {counts.links} links between passages, and the explanations of words and of changes since January. Where Anthropic makes a
         link itself, its line in the graph is whole. Where this site reads one into the text, the line is dashed.
       </p>
       </div>
       <div>
       <h3 className="about__h">How the map and the notes were made</h3>
       <p>
-        AI models from OpenAI and Anthropic drafted the notes and the links from the constitution’s text, and the list of changes from its two versions. Claude, the AI that the constitution is about, then rewrote the notes and the links, and compared each with the sentences it comes from. It also wrote the
+        AI models from OpenAI and Anthropic drafted the links from the constitution’s text, and the list of changes from its two versions. Claude, the AI that the constitution is about, then rewrote the links, wrote the notes, and compared each with the sentences it comes from. It also wrote the
         map’s lines and picked the lines of the short version. No outside expert has reviewed any of it, and a line or a note can be wrong. If you find a mistake, <a href={`${REPO}/issues`} target="_blank" rel="noopener">report it on GitHub</a>. Anthropic takes feedback on the constitution itself through <a href={FEEDBACK} target="_blank" rel="noopener">its own form</a>.
       </p>
       <h3 className="about__h">{small ? ABOUT_PHONE.title : ABOUT.keys}</h3>

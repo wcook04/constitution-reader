@@ -7,7 +7,7 @@
 // The mark follows the text: a link is checked when it is added to the page and when its words
 // change, so every page and the notes beside the text are covered without each knowing the rule.
 
-const LINED = "a, .textlink, .ask__text";
+const LINED = "a, .textlink";
 /** The map draws no line under any of its links, and gives each its own way of answering the pointer. */
 const MAP = ".map a:not(.pane a)";
 const WORDS = 5;

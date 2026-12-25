@@ -131,6 +131,8 @@ export const PANE = {
   /** Under the whole passage a line of the short version was cut from. */
   whole: "Read on in the full text",
   earlier: "Read the January version",
+  /** After a note, where it comes from that version. */
+  inJanuary: (page: string) => `January version, ${page}`,
   then: "January",
   now: "December",
   before: "The January version has nothing on this.",

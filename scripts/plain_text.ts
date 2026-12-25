@@ -59,8 +59,7 @@ export function mapText(corpus: Corpus, home: string): string {
     const passage = passages[id];
     const inset = main ? "" : "  ";
     say(`${inset}- [${passage.title}](${point(home, passage)}), ${pages(corpus, passage.sentences)}`);
-    for (const { word, text } of passage.lines) say(`${inset}  - ${word} ${text}`);
-    for (const { q, a } of passage.questions) say(`${inset}  - “${q}” ${a}`);
+    for (const { h, text, web } of passage.notes) say(`${inset}  - ${h}${h.endsWith("?") ? "" : ":"} ${text}${web ? ` ([${web.name}](${web.url}))` : ""}`);
     for (const link of passage.links) {
       if (link.to < id) continue;
       const other = passages[link.to];
@@ -77,9 +76,9 @@ export function mapText(corpus: Corpus, home: string): string {
     "",
     "Each point is followed by its page in [Anthropic’s PDF](" + source.pdf + "). A point set in under another one belongs to that main point.",
     "",
-    "Under a point come first its notes, on what else the passage says. A note begins with a word such as “but” or “because” and goes on from the point as one sentence. A question that readers ask stands in quotation marks, with its answer after it.",
+    "Under a point come first its notes, each with its subject before it. They add what the passage itself doesn’t say, from other parts of the constitution, the January version or a published source.",
     "",
-    `Then come the point’s links to other points. They begin with a word of the same kind, which joins the two points into one sentence, and after the second point comes the reason for the link. Each of the ${counts.links} links is printed once, under the one of its two points that comes first in the constitution. ${stated} of them are made in the constitution’s own words and say so. This site makes the others.`,
+    `Then come the point’s links to other points. They begin with a word such as “but” or “because”, which joins the two points into one sentence, and after the second point comes the reason for the link. Each of the ${counts.links} links is printed once, under the one of its two points that comes first in the constitution. ${stated} of them are made in the constitution’s own words and say so. This site makes the others.`,
   );
   for (const area of areas) {
     say("", `## [${area.name}](${home}#/area/${area.id})`, "", `${area.says} (${pages(corpus, area.from)})`);
@@ -117,7 +116,7 @@ export function guideText(corpus: Corpus, home: string): string {
 
 > A map and a reader for ${source.title}, the document in which Anthropic says how it wants its AI models called Claude to think and act. It covers the version that Anthropic published on ${source.date}, which is ${count(text.full.words)} words long.
 
-The constitution is Anthropic’s, released under CC0 1.0. This site isn’t Anthropic’s, and nobody at Anthropic has reviewed it. The areas, topics, points, notes, questions, links and explanations of changes were written for the site with AI models from OpenAI and Anthropic. No outside expert has reviewed them, and they can be wrong. Quote the constitution from Anthropic’s own copy: ${source.url}
+The constitution is Anthropic’s, released under CC0 1.0. This site isn’t Anthropic’s, and nobody at Anthropic has reviewed it. The areas, topics, points, notes, links and explanations of changes were written for the site with AI models from OpenAI and Anthropic. No outside expert has reviewed them, and they can be wrong. Quote the constitution from Anthropic’s own copy: ${source.url}
 
 Up to page 38 the constitution says how Anthropic wants Claude to be and to act. From page 39 on it explains broader views of Anthropic’s, and says that Claude doesn’t need to accept them.
 
@@ -149,7 +148,7 @@ A browser draws these pages from the data below, so a program that doesn’t run
 Static JSON files, with nothing to sign up for. Start at ${home}data/manifest.json. The names of the other files change when their contents change, so take them from the manifest, where \`text\`, \`passages\`, \`links\`, \`words\` and \`search\` each give a \`path\` relative to ${home}data/.
 
 - manifest.json: \`areas\`, \`topics\` and \`pairs\` are the map. A topic’s \`groups\` list passage numbers. The first in a group is the main point, and the others belong under it. That is a grouping and not a link.
-- passages: ${counts.passages} records, keyed by passage number. A passage is a run of sentences that say one thing, and its number is that of its first sentence. \`title\` is the point’s name on the map, and \`sentences\` lists its sentences. \`lines\` are the notes: \`word\` joins \`text\` to the title as one sentence. \`questions\` have a question \`q\` that readers ask and its answer \`a\`. Both give the sentences they come from as \`from\`. \`topic_ids[0]\` is its topic on the map, and \`january\` says what changed since January: \`text\` and \`more\` compare the versions, \`listed\` gives what Anthropic’s own list of changes says about it, and \`then\` and \`now\` quote January and December.
+- passages: ${counts.passages} records, keyed by passage number. A passage is a run of sentences that say one thing, and its number is that of its first sentence. \`title\` is the point’s name on the map, and \`sentences\` lists its sentences. \`notes\` add what the passage doesn’t say itself: \`h\` is a note’s heading, \`text\` the note, and \`from\` the sentences it comes from. \`january\` in a note has the first and last page it comes from in the January version, and \`web\` a published source. \`topic_ids[0]\` is its topic on the map, and \`january\` says what changed since January: \`text\` and \`more\` compare the versions, \`listed\` gives what Anthropic’s own list of changes says about it, and \`then\` and \`now\` quote January and December.
 - links: ${counts.links} records, one for each two passages that bear on one another. \`between\` has their numbers. \`words\` has the word that joins their titles into a sentence, read from the one and from the other: “${one.title}, ${link.words[0]} ${other.title}”, and “${other.title}, ${link.words[1]} ${one.title}”. \`why\` is the reason for the link, true read either way. \`stated\` is true where the constitution’s own words at one end refer to the other. Every other link is this site’s. \`quotes\` has four numbers for each passage: where the words quoted from it start and end, and where the few that show the link start and end. They count Unicode code points in the passage’s text, its sentences joined by one space.
 - text: the full text and the short version as sections, blocks and segments. \`marks\` gives each of the ${count(sentences.length)} sentences (${sentences[0]} to ${sentences.at(-1)}${between.map((id) => `, and ${id}`).join("")}) its page in Anthropic’s PDF, its passage, and its place in its block, counted in Unicode code points.
 - words: the glossary. \`search\`: the phrases that the site’s search matches.

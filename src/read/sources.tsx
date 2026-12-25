@@ -1,6 +1,6 @@
-// The sentences that a note comes from. While a line or an answer is pointed at, those of its sentences that
-// are printed beside it are marked there: in the full text, in the passage quoted above it, or on the map in
-// Anthropic's words. After an answer stand the pages it comes from.
+// The sentences that a note comes from. While a note is pointed at, those of its sentences that
+// are printed beside it are marked there: in the full text, or on the map in
+// Anthropic's words. After it stand the pages it comes from.
 
 import { useEffect, type PointerEvent } from "react";
 import type { Passage } from "../api";
@@ -29,7 +29,7 @@ export function useSources(passage: Passage) {
   };
 }
 
-/** The pages of Anthropic's PDF that an answer comes from. Where they are another passage's, they lead there. */
+/** The pages of Anthropic's PDF that a note comes from. Where they are another passage's, they lead there. */
 export function Pages({ passage, from, to }: { passage: Passage; from: readonly string[]; to(passage: Passage): string }) {
   const { editions: { full }, passages } = useCorpus();
   const groups = new Map<string, { at: Passage; pages: number[] }>();
@@ -43,7 +43,7 @@ export function Pages({ passage, from, to }: { passage: Passage; from: readonly 
   // One mark for a page: the link to another passage before the plain mark of this one.
   const shown = all.filter(({ at, page }, index) => !all.some((other, nth) => other.page === page && (at === passage ? nth !== index : other.at !== passage && nth < index)));
   return (
-    <span className="ask__pages">
+    <span>
       {shown.map(({ at, page }, index) => (
         <span key={at.id}>{index > 0 && ", "}{at === passage ? page : <a href={to(at)} title={at.title} aria-label={`${page}: ${at.title}`}>{page}</a>}</span>
       ))}

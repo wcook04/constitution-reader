@@ -1,5 +1,5 @@
 // Beside a topic's points: the exact words behind the chosen one, with where they stand in the
-// constitution, then questions they answer, then the points linked to it. The other two tabs are the
+// constitution, then notes on what they don't say themselves, then the points linked to it. The other two tabs are the
 // reading pane's own (read/Pane.tsx): those links drawn, each with its reason, and what the January
 // version said.
 
@@ -13,7 +13,6 @@ import { FADE, useEdges } from "../read/edges";
 import { useHeight, useTypefaces } from "../read/room";
 import { placeName } from "../read/where";
 import { href, toTopic, type PaneView } from "../router";
-import { useTall } from "../phone";
 import { MAP, PANE, READING, TAB } from "../words";
 import type { Hand } from "./hand";
 
@@ -29,7 +28,7 @@ interface Props {
   /** The linked point whose ring is pointed at, and one pointed at here. */
   at?: number;
   onPoint(hand: Hand | null, now?: boolean): void;
-  onView(view: PaneView, ask?: number): void;
+  onView(view: PaneView): void;
   onClaim(claim: string | null): void;
   /** In a narrow window it lies over the foot of the page, and can be put away. */
   onClose?(): void;
@@ -37,7 +36,6 @@ interface Props {
 
 export function PointPane({ passage, view, claim, ask, at, onPoint, onView, onClaim, onClose }: Props) {
   const corpus = useCorpus();
-  const tall = useTall();
   const shown = shownTab(passage, view);
   const aside = useRef<HTMLElement>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -57,8 +55,7 @@ export function PointPane({ passage, view, claim, ask, at, onPoint, onView, onCl
         {shown === "graph" ? <GraphDock home={passage} claim={claim} onClaim={onClaim} at={at} to={toPoint}
           onPoint={(point) => onPoint(point === null ? null : { topic: corpus.passages[point].topic_ids[0], point })} />
           : shown === "january" ? <January changes={passage.january!} at={ask} />
-          : <Context passage={passage} line={null} ask={ask} onAsk={(next) => onView("notes", next)}
-            lead={<Words passage={passage} />} linked={{ to: (node) => toTopic(node.topic_ids[0], `s${node.id}`), at, onPoint }} reasons={tall} />}
+          : <Context passage={passage} lead={<Words passage={passage} />} linked={{ to: (node) => toTopic(node.topic_ids[0], `s${node.id}`), at, onPoint }} />}
       </div>
     </aside>
   );

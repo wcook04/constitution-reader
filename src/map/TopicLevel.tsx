@@ -176,7 +176,7 @@ export function TopicLevel({ area, id, route }: { area: Area; id: string; route:
           </nav>
         </div>
         {passage && <PointPane passage={passage} view={route.pane} claim={route.claim ?? null} ask={route.ask ?? null} at={hand?.point} onPoint={nearTo} onClose={close}
-          onView={(view, ask) => navigate({ view: "map", topic: id, sentence: `s${chosen}`, pane: view, ask }, inPlace)}
+          onView={(view) => navigate({ view: "map", topic: id, sentence: `s${chosen}`, pane: view }, inPlace)}
           onClaim={(claim) => navigate({ view: "map", topic: id, sentence: `s${chosen}`, pane: "graph", claim: claim ?? undefined }, { replace: true })} />}
       </section>
       <Others open={area} row="bottom" after={after} />

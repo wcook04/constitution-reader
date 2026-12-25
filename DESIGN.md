@@ -31,7 +31,7 @@ A topic with eight points or fewer has all of them in words. A larger topic has 
 
 ### A topic
 
-The points are in words, one to a line, with their pages. Beside them is Anthropic’s text for the chosen point, where it stands, questions it answers and the points linked to it. The first main point is chosen until the reader presses another.
+The points are in words, one to a line, with their pages. Beside them is Anthropic’s text for the chosen point, where it stands, notes on what it doesn’t say itself, and the points linked to it. The first main point is chosen until the reader presses another.
 
 The row under Anthropic’s text, with its page, the way to the full text, the PDF and Copy, is never half hidden at the foot of the panel. Where it would be, the text is set up to 12 percent smaller, and never under 16 px.
 
@@ -49,7 +49,7 @@ The drawing takes the whole tab, in the largest type that fits, and keeps its he
 
 One passage of the full text, or one line of the short version, is lit, and the notes are about those words. The notes follow the reader’s scrolling until the reader selects a passage, and then they stay on it. The contents column shows the section and topic of the lit words, and opens when the reader reaches for it.
 
-Beside the full text the notes begin with the passage’s name, and each note goes on from it as one sentence. Then come questions that readers ask, and the linked passages. Beside the short version, the notes have the whole passage that the line was cut from.
+The notes never say again what the lit words say. The reader has just read them, so the pane has no name for the passage, no quotation of it and no summary of it. Each of the one to three notes has a short heading and is open. After it stand the pages, the version or the publication it comes from. The linked passages follow by name, except those that a note has cited. The graph has the reason for every link. Where the notes leave enough of a large window empty, the links are drawn there, as on the Graph tab, and not listed.
 
 Pressing the selected passage again selects the one sentence that was pressed. In the margin beside the selected words are the way to the same words in the other version, where it has them, a link to their page of Anthropic’s PDF, and a button that copies them with that page and a link. In a narrow window the PDF link and the copy button are the last line of the notes.
 
@@ -80,10 +80,10 @@ The tour is six steps on the real pages, from an area to a sentence of the full 
 - Keep the words that limit a claim, such as “basically never”, “generally”, “by default” and “for now”.
 - Where there is room for one line, say the part of the constitution that a newcomer is most likely to question or be surprised by.
 - A passage has one name everywhere on the site, a sentence of at most 80 characters. Only the seven hard constraints have a short name as well, on the page of their area.
-- A note begins with the word that joins it to the passage’s name, such as “but”, “because” or “for example”. It says something in the passage that the name doesn’t. A passage has three at most, and none where its name says everything.
-- A question is one that people really ask, and its answer adds a fact or a case. A passage has two at most.
+- A note tells a reader who has just read the passage something the passage doesn’t say: what one of its phrases covers, a limit or an example given elsewhere, what January said, or a published fact. To check one, cover it and read the passage. If the passage would have been enough to write it, take it out.
+- A note has a source outside its passage, and the site’s data can’t be built with one that hasn’t. It has 45 words at most, under a heading that names its subject or asks what a reader would ask. A passage has three notes at most.
 - A link needs words in both passages that show it. Its word joins the two names into a sentence whichever of them is read first, and its reason is true either way round. A passage has five links at most, and the list of hard constraints has more.
-- Every name, note, answer and link is kept with the sentences it comes from. Someone who didn’t write it compares it with them.
+- Every name, note and link is kept with the sentences it comes from. Someone who didn’t write it compares it with them.
 - A control, a page and a kind of thing have one name everywhere. The names are in `src/words.ts`.
 - The site’s own text has American spelling, as the constitution does, and no dashes between clauses.
 
@@ -93,7 +93,7 @@ The tour is six steps on the real pages, from an area to a sentence of the full 
 - Amber marks what the reader has chosen, and nothing else is amber. Blue marks a link that crosses between the short version and the full text.
 - The serif is for Anthropic’s words, for headings, and for the lines of the map that are read as sentences. The sans is for names, notes and controls.
 - Text a reader needs is at least 13 px and has a contrast of at least 4.5:1, by day and at night.
-- A name or a question that needs a second line has lines of about the same length, so that no word stands alone. A mark drawn before the words stands outside their box, or Safari doesn’t even out the lines.
+- A name or a heading that needs a second line has lines of about the same length, so that no word stands alone. A mark drawn before the words stands outside their box, or Safari doesn’t even out the lines.
 - A dot with a ring round it is a passage linked to the one that is shown. The ring is the dot’s border, for Safari gives a round outline corners, and its sizes are whole pixels, for a small circle of any other size comes out oval.
 - `src/styles/tokens.css` has the values. The colors of the areas come with the data.
 

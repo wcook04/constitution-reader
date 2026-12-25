@@ -25,14 +25,13 @@ describe("the map as text", () => {
     expect(new Set(ids).size).toBe(manifest.counts.passages);
   });
 
-  test("has every note and every question under its own point", () => {
+  test("has every note under its own point", () => {
     const [points] = map.split("\n## How each area bears");
     for (const passage of Object.values(passages)) {
       const from = points.indexOf(`- [${passage.title}](`);
       const next = points.slice(from).search(/\n(?: {2})?(?:- \[|#)/);
       const under = `${points.slice(from, next < 0 ? undefined : from + next)}\n`;
-      for (const { word, text } of passage.lines) expect(under).toContain(`  - ${word} ${text}\n`);
-      for (const { q, a } of passage.questions) expect(under).toContain(`  - “${q}” ${a}\n`);
+      for (const { h, text } of passage.notes) expect(under).toContain(`  - ${h}${h.endsWith("?") ? "" : ":"} ${text}`);
     }
   });
 

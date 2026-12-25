@@ -495,10 +495,10 @@ export function ReadPage({ route }: { route: ReadRoute }) {
   /** The words in hand as the address is to name them: by the one sentence it names already, or by the passage. */
   const inAddress = subject === named ? route.sentence : subject ?? undefined;
   const setView = useCallback(
-    (view: PaneView, ask?: number) => {
-      // The URL of an opened answer is also its share link. Changing tab replaces the entry.
+    (view: PaneView) => {
+      // The address of a tab is also its share link. Changing tab replaces the entry.
       setLoose(null);
-      navigate({ view: "read", edition: route.edition, sentence: inAddress, pane: view, claim: route.claim, ask }, { replace: !!pin });
+      navigate({ view: "read", edition: route.edition, sentence: inAddress, pane: view, claim: route.claim }, { replace: !!pin });
     },
     [pin, inAddress, route.edition, route.claim],
   );

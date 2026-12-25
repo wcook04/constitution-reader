@@ -1,8 +1,7 @@
 // The pane beside the text is about the words lit in it, always. Its tabs each answer one question
 // about them and take the pane's whole height:
-//   Notes            beside the short version, the whole passage the line was cut from, with the line's
-//                    words bright; beside the full text, what the passage says in short; then questions it
-//                    answers, and what it is linked to
+//   Notes            what the words themselves don't say: what a phrase covers, a limit or an example given
+//                    elsewhere, what January said; then the names of the passages linked to it
 //   Graph            the passages of the constitution linked to it, drawn, and why each is
 //   January version  what the earlier constitution said on the same point, quoted beside this one
 // Only the tabs the words have something for are there. The tab chosen stays while the words change.
@@ -11,10 +10,10 @@
 // what the notes follow, the Library reader's two states (reader/page/ModeSwitch.tsx): the words on the
 // reading line as the text scrolls, or the words that were selected.
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import type { Change, Edition, EditionId, Passage, Quoted } from "../api";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import type { Change, Edition, Passage, Quoted } from "../api";
 import { useCorpus } from "../corpus";
-import { Glossed, useGloss } from "../glossary/gloss";
+import { useGloss } from "../glossary/gloss";
 import { LinkGraph, type LinkGraphProps } from "../graph/LinkGraph";
 import { openLink } from "../graph/links";
 import { focusByKeys, moveFocus, nextTab, tooSoon, usingKeys } from "../keys";
@@ -30,6 +29,9 @@ import { useHeight, useTypefaces } from "./room";
 import { Pages, useSources } from "./sources";
 import { pageMark, placeName, sentencePlace } from "./where";
 
+/** The least room, in pixels, in which the links are drawn under the notes: narrower, and few of them would fit. */
+const DRAWING = { width: 560, height: 400 };
+
 export type PaneState = "following" | "selected";
 
 interface Props {
@@ -42,7 +44,7 @@ interface Props {
   view: PaneView;
   /** The passage whose link is open in the Graph tab, where that is not the first. */
   claim: string | null;
-  /** A question to open, counted from one: the address named it. */
+  /** The change since January to start at, counted from one: the address named it. */
   ask: number | null;
   /** What the status line was last about, kept while the pane is put away; null until the page has settled. */
   said: RefObject<string | null>;
@@ -51,158 +53,66 @@ interface Props {
   onAuto(): void;
   onStay(): void;
   onReturn(): void;
-  onView(view: PaneView, ask?: number): void;
+  onView(view: PaneView): void;
   onClaim(claim: string | null): void;
 }
 
-/** A question: a line that opens to its answer. */
-function Fold({ label, open, onToggle, children, ...marks }: { label: ReactNode; open: boolean; onToggle(): void; children: ReactNode } & ReturnType<ReturnType<typeof useSources>>) {
-  return (
-    <article className="ask" data-open={open ? "" : undefined}>
-      <button type="button" className="ask__q" aria-expanded={open} onClick={onToggle}>
-        <span className="ask__mark" aria-hidden="true" />
-        <span className="ask__text">{label}</span>
-      </button>
-      {open && <div className="ask__a" {...marks}>{children}</div>}
-    </article>
-  );
-}
-
-/** Whether a line of the short version is already the whole of its passage. */
-function isWhole({ short, full }: Record<EditionId, Edition>, passage: Passage, line: string): boolean {
-  const kept = short.marks.get(line)?.kept ?? [];
-  return passage.sentences.length === 1 && kept.length === 1 && kept[0][1] - kept[0][0] === [...full.text(passage.sentences[0])].length;
-}
-
 /**
- * The passage a line of the short version was cut from, exactly as it stands in the full text. The
- * words of the line are bright and the rest are quieter.
+ * What a reader can't learn from the words in hand: up to three notes, each under a heading that says what it is
+ * about, with where it comes from after it. Then the names of the linked passages that no note has cited. The
+ * passage's own name and words are not said again: the reader has just read them.
+ *
+ * On the map, `lead` (the passage's exact words) comes first, for there only its name has been read.
+ *
+ * Where the notes leave enough of a large window's pane empty, the links are drawn under them (`draw`) in place of
+ * the names, as on the Graph tab.
  */
-function Whole({ passage, line }: { passage: Passage; line: string }) {
-  const { short, full } = useCorpus().editions;
-  const source = `s${line.slice(1)}`;
-  const kept = short.marks.get(line)?.kept ?? [];
-  const parts = passage.sentences.flatMap((sid, index) => {
-    const chars = [...full.sentence(sid)];
-    const out: ReactNode[] = index ? [" "] : [];
-    let at = 0;
-    if (sid === source)
-      for (const [from, to] of kept) {
-        out.push(chars.slice(at, from).join(""), <mark key={`${sid}:${from}`}>{chars.slice(from, to).join("")}</mark>);
-        at = to;
-      }
-    out.push(chars.slice(at).join(""));
-    return out;
-  });
-  return (
-    <figure className="whole">
-      <blockquote className="quote" data-s={passage.sentences[0]}>{parts}</blockquote>
-      <figcaption>
-        <a className="whole__open" href={href({ view: "read", edition: "full", sentence: passage.sentences[0], pane: "notes" })}>{PANE.whole}</a>
-      </figcaption>
-    </figure>
-  );
-}
-
-/** What the passage says that its name doesn't. Each line begins with the word that joins it to the name, so that
-    they read as one sentence. */
-function Lines({ passage }: { passage: Passage }) {
+export function Context({ passage, lead, foot, linked, draw = false }: {
+  passage: Passage; lead?: ReactNode; foot?: ReactNode; linked: Omit<LinkedProps, "passage" | "cited">; draw?: boolean;
+}) {
+  const { source, editions: { full } } = useCorpus();
   const gloss = useGloss();
   const marks = useSources(passage);
+  const { notes } = passage;
+  const home = (sentence: string) => full.marks.get(full.unit(sentence)!)!.passage;
+  const cited = new Set(notes.flatMap(({ from }) => from.map(home)));
   const seen = new Set<string>();
-  return passage.lines.length > 0 && (
-    <ul className="lines">
-      {passage.lines.map(({ word, text, from }, index) => (
-        <li key={index} {...marks(from)}><span className="goes-on">{word}</span> {gloss(text, seen, `l${index}`)}</li>
-      ))}
-    </ul>
-  );
-}
-
-/**
- * What a reader needs beside the words, under the passage's name: beside a line of the short version
- * the whole passage it was cut from, and beside the full text what the passage says in short; then the
- * questions it answers, each opening to its answer and the pages it comes from.
- *
- * The pane is not left half empty. With no question named in the address, the questions open one after
- * another while all of it still fits, and then the reasons for the links (`reasons`: beside the text, and
- * on the map in a tall window); this writes nothing to the address. A question named in the address opens alone.
- *
- * On the map, `lead` (the passage's exact words) stands in the place of its name and what it says.
- */
-export function Context({ passage, line, ask, onAsk, lead, foot, linked, reasons = false }: {
-  passage: Passage; line: string | null; ask: number | null; onAsk(index?: number): void; lead?: ReactNode; foot?: ReactNode;
-  linked: Omit<LinkedProps, "passage" | "reasons">; reasons?: boolean;
-}) {
-  const id = `${passage.id}${line ?? ""}`;
-  const context = useRef<HTMLDivElement>(null);
-  const { editions } = useCorpus();
-  const { questions } = passage;
-  const marks = useSources(passage);
-  // Opened to use the room: how many questions from the first (one more is the reasons for the links),
-  // and any of them closed again.
-  // An address that names a question turns this off for the passage.
-  const start = (named: boolean) => ({ id, named, count: 0, done: false, closed: [] as number[] });
-  const [fill, setFill] = useState(() => start(ask !== null));
-  const room = fill.id === id ? fill : start(ask !== null);
-  if (room !== fill) setFill(room);
-  const filled = (index: number) => !room.named && index < room.count && !room.closed.includes(index);
-  const most = questions.length + (reasons ? 1 : 0);
-  useLayoutEffect(() => {
-    if (room.named || room.done) return;
-    const body = context.current?.closest<HTMLElement>(".pane__body");
-    if (!body || !body.clientHeight) return;
-    // Opened, measured, and closed again before it is drawn where the whole of it doesn't fit above the
-    // foot. The notes are measured themselves: the pane's scrollHeight is never less than its height.
-    const over = context.current!.offsetHeight > body.clientHeight;
-    if (room.count > 0 && over) return setFill({ ...room, count: room.count - 1, done: true });
-    if (!over && room.count < most) setFill({ ...room, count: room.count + 1 });
-    else setFill({ ...room, done: true });
-  });
-  // A pane that grows (a larger window) may have room for more, and a typeface that arrives late may need more.
-  const again = () => setFill((was) => (was.named ? was : { ...was, count: 0, done: false, closed: [] }));
-  useHeight(context, again);
-  useTypefaces(again);
-  useEffect(() => {
-    if (!ask) return;
-    const question = context.current?.querySelector<HTMLElement>(".ask[data-open]");
-    const body = question?.closest<HTMLElement>(".pane__body");
-    if (!question || !body) return;
-    const place = () => {
-      const answer = question.getBoundingClientRect();
-      const frame = body.getBoundingClientRect();
-      if (answer.top < frame.top || answer.height > frame.height - 20) body.scrollTop += answer.top - frame.top;
-      else if (answer.bottom > frame.bottom) body.scrollTop += answer.bottom - frame.bottom + 12;
-    };
-    place();
-    // The pane can change height after the answer opens (a window resized, the phone's bars): the
-    // answer is put back in view when that happens. Your own scrolling does not change the height.
-    const observer = new ResizeObserver(place);
-    observer.observe(body);
-    return () => observer.disconnect();
-  }, [ask, id]);
+  const box = useRef<HTMLDivElement>(null);
+  const [drawn, setDrawn] = useState(false);
+  const [claim, setClaim] = useState<string | null>(null);
+  const measure = useCallback(() => {
+    const body = box.current?.closest(".pane__body");
+    const last = box.current?.querySelector(".notes");
+    if (!draw || !body || !last || !passage.links.length) return setDrawn(false);
+    const left = body.clientHeight - (last.getBoundingClientRect().bottom - body.getBoundingClientRect().top + body.scrollTop);
+    setDrawn(left >= DRAWING.height && body.clientWidth >= DRAWING.width);
+  }, [draw, passage]);
+  useLayoutEffect(measure, [measure]);
+  useHeight(box, measure);
+  useTypefaces(measure);
   return (
-    <div className="view context" ref={context}>
-      {lead ?? (
-        <>
-          <h2 className="context__title">{passage.title}</h2>
-          {line && !isWhole(editions, passage, line) ? <Whole passage={passage} line={line} /> : <Lines passage={passage} />}
-        </>
+    <div ref={box} className="view context" data-passage={passage.id} data-drawn={drawn ? "" : undefined}>
+      {lead ?? <h2 className="visually-hidden">{passage.title}</h2>}
+      {notes.length > 0 && (
+        <div className="notes">
+          {notes.map(({ h, text, from: all, january, web }, index) => {
+            // The page of the words in hand is beside them already.
+            const from = all.filter((sentence) => String(home(sentence)) !== String(passage.id));
+            return <section key={h} className="note" {...marks(all)}>
+              <h3 className="note__title">{h}</h3>
+              <p>
+                {gloss(text, seen, `n${index}`)}{" "}
+                <span className="note__from">
+                  {from.length > 0 && <Pages passage={passage} from={from} to={linked.to} />}
+                  {january && <>{from.length > 0 && ", "}<a className="out" href={source.january} target="_blank" rel="noopener">{PANE.inJanuary(pageMark(...january))}<OutGlyph /></a></>}
+                  {web && <>{(from.length > 0 || january) && ", "}<a className="out" href={web.url} target="_blank" rel="noopener">{web.name}<OutGlyph /></a></>}
+                </span>
+              </p>
+            </section>;
+          })}
+        </div>
       )}
-      {questions.length > 0 && (
-        <section className="asks" aria-label="Questions this passage answers">
-          {questions.map((item, index) => (
-            <Fold key={item.q} label={item.q} open={ask === index + 1 || filled(index)} onToggle={() => {
-              // A question opened to use the room closes where it is; any other opens by the address.
-              if (filled(index) && ask !== index + 1) return setFill({ ...room, done: true, closed: [...room.closed, index] });
-              onAsk(ask === index + 1 ? undefined : index + 1);
-            }} {...marks(item.from)}>
-              <p><Glossed text={item.a} /> <Pages passage={passage} from={item.from} to={linked.to} /></p>
-            </Fold>
-          ))}
-        </section>
-      )}
-      <Linked passage={passage} {...linked} reasons={reasons && !room.named && room.count === most} />
+      {drawn ? <GraphDock home={passage} claim={claim} onClaim={setClaim} to={linked.to} under /> : <Linked passage={passage} cited={cited} {...linked} />}
       {foot}
     </div>
   );
@@ -260,7 +170,7 @@ export function January({ changes, at }: { changes: readonly Change[]; at?: numb
     is open, where that is not the first. */
 export function GraphDock({ home, claim, onClaim, ...drawing }: {
   home: Passage; claim: string | null; onClaim(claim: string | null): void;
-} & Pick<LinkGraphProps, "to" | "inText" | "at" | "onPoint">) {
+} & Pick<LinkGraphProps, "to" | "inText" | "under" | "at" | "onPoint">) {
   const open = openLink(home, claim);
   return open && (
     <section className="dock" aria-label={GRAPH.label}>
@@ -332,7 +242,7 @@ export function Pane(props: Props) {
   if (!passage || !sentence) body = <p className="view view--empty">{PANE.empty}</p>;
   else if (shown === "graph") body = <GraphDock home={passage} claim={claim} to={to("graph")} inText={edition.id === "full" && !over} onClaim={props.onClaim} />;
   else if (shown === "january") body = <January changes={passage.january!} at={props.ask} />;
-  else body = <Context passage={passage} line={edition.id === "short" ? sentence : null} ask={props.ask} onAsk={(ask) => props.onView("notes", ask)} linked={{ to: to("notes") }} reasons
+  else body = <Context passage={passage} linked={{ to: to("notes") }} draw={!narrow}
     // A narrow window has no margin for these beside the text, and a phone's notes have no bar that names the place.
     foot={narrow && <p className="context__place">{small && <span>{location}</span>}<Cite edition={edition} sentence={sentence} exact={exact} /></p>} />;
 
@@ -369,7 +279,7 @@ export function Pane(props: Props) {
       }} />
         <PaneClose label={READING.close} onClose={props.onClose} />
       </div>
-      {/* New words start at the top. A linked answer then positions itself. */}
+      {/* New words start at the top. */}
       <div ref={paneBody} key={`${sentence}:${shown}`} className="pane__body" id="notes" role="tabpanel" aria-labelledby={`notes-${shown}`}>
         {body}
       </div>
